@@ -5461,6 +5461,24 @@ export interface components {
 			name?: string | null;
 			summary?: string | null;
 		};
+		/** CatalogProduct */
+		CatalogProduct: {
+			active: boolean;
+			base_amount_minor: number;
+			category_kind: string;
+			ccy: number;
+			code: string;
+			configurable: boolean;
+			description?: string | null;
+			extra?: {
+				[key: string]: unknown;
+			} | null;
+			id: string;
+			location_codes?: string[];
+			name: string;
+			sort_order: number;
+			spec: components["schemas"]["Spec"];
+		};
 		/** Category */
 		Category: {
 			active: boolean;
@@ -6761,6 +6779,26 @@ export interface components {
 		PriceLine: {
 			amount_minor: number;
 			label: string;
+		};
+		/** Product */
+		Product: {
+			active: boolean;
+			amount_minor: number;
+			ccy: number;
+			code: string;
+			country_code: string;
+			description?: string | null;
+			extra?: {
+				[key: string]: unknown;
+			} | null;
+			geo_source: string;
+			id: string;
+			interval: string;
+			name: string;
+			price_country_code?: string | null;
+			product_type: string;
+			provider_supported: boolean;
+			used_fallback: boolean;
 		};
 		/** ProfileActivityHeatmap */
 		ProfileActivityHeatmap: {
@@ -8802,44 +8840,6 @@ export interface components {
 			file: string;
 			/** @default true */
 			sync: boolean | string;
-		};
-		/** Product */
-		billing_Product: {
-			active: boolean;
-			amount_minor: number;
-			ccy: number;
-			code: string;
-			country_code: string;
-			description?: string | null;
-			extra?: {
-				[key: string]: unknown;
-			} | null;
-			geo_source: string;
-			id: string;
-			interval: string;
-			name: string;
-			price_country_code?: string | null;
-			product_type: string;
-			provider_supported: boolean;
-			used_fallback: boolean;
-		};
-		/** Product */
-		catalog_Product: {
-			active: boolean;
-			base_amount_minor: number;
-			category_kind: string;
-			ccy: number;
-			code: string;
-			configurable: boolean;
-			description?: string | null;
-			extra?: {
-				[key: string]: unknown;
-			} | null;
-			id: string;
-			location_codes?: string[];
-			name: string;
-			sort_order: number;
-			spec: components["schemas"]["Spec"];
 		};
 		/** ProfilePrivacy */
 		me_ProfilePrivacy: {
@@ -11234,7 +11234,7 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					"application/json": components["schemas"]["billing_Product"][];
+					"application/json": components["schemas"]["Product"][];
 				};
 			};
 		};
@@ -12249,7 +12249,7 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					"application/json": components["schemas"]["catalog_Product"][];
+					"application/json": components["schemas"]["CatalogProduct"][];
 				};
 			};
 			/** @description Bad request syntax or unsupported method */
@@ -12289,7 +12289,7 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					"application/json": components["schemas"]["catalog_Product"];
+					"application/json": components["schemas"]["CatalogProduct"];
 				};
 			};
 			/** @description Bad request syntax or unsupported method */

@@ -650,7 +650,7 @@ export class CatalogProductsNs {
 	async list(params?: {
 		categoryKind?: string;
 		locationCode?: string;
-	}): Promise<models.Product[]> {
+	}): Promise<models.CatalogProduct[]> {
 		const data = (await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
@@ -666,17 +666,17 @@ export class CatalogProductsNs {
 		const items = Array.isArray(data)
 			? data
 			: ((data as Record<string, unknown[]>)["items"] ?? []);
-		return items as models.Product[];
+		return items as models.CatalogProduct[];
 	}
 
 	/** catalog.products.get */
-	async get(code: string): Promise<models.Product> {
+	async get(code: string): Promise<models.CatalogProduct> {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
 			{ method: "GET", path: `/v1/catalog/products/${code}` },
 		);
-		return data as models.Product;
+		return data as models.CatalogProduct;
 	}
 
 	/** catalog.products.configurator */
