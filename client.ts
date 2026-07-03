@@ -27,6 +27,7 @@ import {
 	AuthNs,
 	BillingNs,
 	BuildsNs,
+	CatalogNs,
 	DiscordNs,
 	MonitoringNs,
 	PasswordNs,
@@ -56,6 +57,7 @@ export class LeavePulse {
 	readonly auth: AuthNs;
 	readonly billing: BillingNs;
 	readonly builds: BuildsNs;
+	readonly catalog: CatalogNs;
 	readonly discord: DiscordNs;
 	readonly monitoring: MonitoringNs;
 	readonly password: PasswordNs;
@@ -101,6 +103,7 @@ export class LeavePulse {
 		this.auth = new AuthNs(this.ctx);
 		this.billing = new BillingNs(this.ctx);
 		this.builds = new BuildsNs(this.ctx);
+		this.catalog = new CatalogNs(this.ctx);
 		this.discord = new DiscordNs(this.ctx);
 		this.monitoring = new MonitoringNs(this.ctx);
 		this.password = new PasswordNs(this.ctx);

@@ -28,6 +28,7 @@ export type BuildManifest = components["schemas"]["BuildManifest"];
 export type BuildManifestMod = components["schemas"]["BuildManifestMod"];
 export type BuildSummary = components["schemas"]["BuildSummary"];
 export type BuildUpdateRequest = components["schemas"]["BuildUpdateRequest"];
+export type Category = components["schemas"]["Category"];
 export type ChannelPref = components["schemas"]["ChannelPref"];
 export type CheckoutRequest = components["schemas"]["CheckoutRequest"];
 export type CheckoutResult = components["schemas"]["CheckoutResult"];
@@ -50,6 +51,10 @@ export type ConfigBlobRef = components["schemas"]["ConfigBlobRef"];
 export type ConfigBlobUpload = components["schemas"]["ConfigBlobUpload"];
 export type ConfigBlobUploadRequest =
 	components["schemas"]["ConfigBlobUploadRequest"];
+export type ConfigOption = components["schemas"]["ConfigOption"];
+export type ConfigSelection = components["schemas"]["ConfigSelection"];
+export type ConfigurationQuote = components["schemas"]["ConfigurationQuote"];
+export type Configurator = components["schemas"]["Configurator"];
 export type CreateLinkTokenRequest =
 	components["schemas"]["CreateLinkTokenRequest"];
 export type CreatePatTokenRequest =
@@ -147,6 +152,7 @@ export type LinkedMinecraftAccount =
 	components["schemas"]["LinkedMinecraftAccount"];
 export type LiveDashboardStats = components["schemas"]["LiveDashboardStats"];
 export type LiveStatus = components["schemas"]["LiveStatus"];
+export type Location = components["schemas"]["Location"];
 export type ManifestComponent = components["schemas"]["ManifestComponent"];
 export type ManifestDelta = components["schemas"]["ManifestDelta"];
 export type MarkAllReadResult = components["schemas"]["MarkAllReadResult"];
@@ -229,7 +235,8 @@ export type PlayerStats = components["schemas"]["PlayerStats"];
 export type PluginVerification = components["schemas"]["PluginVerification"];
 export type PluginVerificationStartRequest =
 	components["schemas"]["PluginVerificationStartRequest"];
-export type Product = components["schemas"]["Product"];
+export type Preset = components["schemas"]["Preset"];
+export type PriceLine = components["schemas"]["PriceLine"];
 export type ProfileActivityHeatmap =
 	components["schemas"]["ProfileActivityHeatmap"];
 export type ProfileActivityHeatmapDay =
@@ -280,6 +287,8 @@ export type PublicProfileCard = components["schemas"]["PublicProfileCard"];
 export type PublicProfileKind = components["schemas"]["PublicProfileKind"];
 export type PublicTeamMember = components["schemas"]["PublicTeamMember"];
 export type Quote = components["schemas"]["Quote"];
+export type QuoteConfigurationRequest =
+	components["schemas"]["QuoteConfigurationRequest"];
 export type QuoteRequest = components["schemas"]["QuoteRequest"];
 export type RecentActivityItem = components["schemas"]["RecentActivityItem"];
 export type RecentVotes = components["schemas"]["RecentVotes"];
@@ -377,6 +386,7 @@ export type SocialLinkVerifyRequest =
 export type SocialLinks = components["schemas"]["SocialLinks"];
 export type SocialLinksUpdateRequest =
 	components["schemas"]["SocialLinksUpdateRequest"];
+export type Spec = components["schemas"]["Spec"];
 export type Subscription = components["schemas"]["Subscription"];
 export type SubscriptionList = components["schemas"]["SubscriptionList"];
 export type TeamMemberCreateRequest =
@@ -530,6 +540,8 @@ export type WorkspaceSetRolloutModeRequest =
 	components["schemas"]["WorkspaceSetRolloutModeRequest"];
 export type WsTokenRequest = components["schemas"]["WsTokenRequest"];
 export type WsTokenResponse = components["schemas"]["WsTokenResponse"];
+export type billing_Product = components["schemas"]["billing_Product"];
+export type catalog_Product = components["schemas"]["catalog_Product"];
 export type me_ProfilePrivacy = components["schemas"]["me_ProfilePrivacy"];
 export type users_ProfilePrivacy =
 	components["schemas"]["users_ProfilePrivacy"];
@@ -575,15 +587,21 @@ export type UserTimeFormatPreference =
 export type ApplicationData = components["schemas"]["WhitelistApplicationList"];
 export type BindingData = components["schemas"]["WhitelistBindingDetail"];
 export type BuildData = components["schemas"]["Build"];
+export type CategoryData = components["schemas"]["Category"];
 export type CommentData = components["schemas"]["Comment"];
+export type ConfigurationQuoteData =
+	components["schemas"]["ConfigurationQuote"];
+export type ConfiguratorData = components["schemas"]["Configurator"];
 export type CurrencyData = components["schemas"]["Currency"];
 export type FormData = components["schemas"]["WhitelistFormDetail"];
+export type LocationData = components["schemas"]["Location"];
 export type MeData = components["schemas"]["MeResponse"];
 export type NotificationData = components["schemas"]["Notification"];
 export type OrderData = components["schemas"]["Order"];
 export type PatTokenData = components["schemas"]["PatTokenList"];
 export type PaymentMethodData = components["schemas"]["PaymentMethod"];
-export type ProductData = components["schemas"]["Product"];
+export type PresetData = components["schemas"]["Preset"];
+export type ProductData = components["schemas"]["catalog_Product"];
 export type ProjectData = components["schemas"]["ProjectDetail"];
 export type RefundRequestData = components["schemas"]["RefundRequest"];
 export type ServerData = components["schemas"]["ServerDetail"];
@@ -592,14 +610,19 @@ export type SubscriptionData = components["schemas"]["Subscription"];
 export type TicketData = components["schemas"]["TicketSummary"];
 export type UserData = components["schemas"]["PublicProfile"];
 export type BuildSummaryData = components["schemas"]["Build"];
+export type CategorySummary = components["schemas"]["Category"];
 export type CommentSummary = components["schemas"]["Comment"];
+export type ConfigurationQuoteSummary =
+	components["schemas"]["ConfigurationQuote"];
+export type ConfiguratorSummary = components["schemas"]["Configurator"];
 export type CurrencySummary = components["schemas"]["Currency"];
 export type CustomerSummary = components["schemas"]["Customer"];
+export type LocationSummary = components["schemas"]["Location"];
 export type NotificationSummary = components["schemas"]["Notification"];
 export type OrderSummary = components["schemas"]["Order"];
 export type PatTokenSummary = components["schemas"]["PatToken"];
 export type PaymentMethodSummary = components["schemas"]["PaymentMethod"];
-export type ProductSummary = components["schemas"]["Product"];
+export type PresetSummary = components["schemas"]["Preset"];
 export type ProjectSummary = components["schemas"]["Project"];
 export type RefundRequestSummary = components["schemas"]["RefundRequest"];
 export type SubscriptionSummary = components["schemas"]["Subscription"];

@@ -550,6 +550,162 @@ export class BuildsNs {
 	}
 }
 
+/** catalog.categories procedures. */
+export class CatalogCategoriesNs {
+	constructor(private readonly ctx: ClientContext) {}
+
+	/** catalog.categories.list */
+	async list(): Promise<models.Category[]> {
+		const data = (await fetchCachedOrThrow(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{ method: "GET", path: `/v1/catalog/categories` },
+		)) as unknown;
+		const items = Array.isArray(data)
+			? data
+			: ((data as Record<string, unknown[]>)["items"] ?? []);
+		return items as models.Category[];
+	}
+}
+
+/** catalog.configure procedures. */
+export class CatalogConfigureNs {
+	constructor(private readonly ctx: ClientContext) {}
+
+	/** catalog.configure.quote */
+	async quote(
+		body: models.QuoteConfigurationRequest,
+	): Promise<models.ConfigurationQuote> {
+		const data = await this.ctx.transport.request({
+			method: "POST",
+			path: `/v1/catalog/configure/quote`,
+			body,
+		});
+		return data as models.ConfigurationQuote;
+	}
+}
+
+/** catalog.locations procedures. */
+export class CatalogLocationsNs {
+	constructor(private readonly ctx: ClientContext) {}
+
+	/** catalog.locations.list */
+	async list(): Promise<models.Location[]> {
+		const data = (await fetchCachedOrThrow(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{ method: "GET", path: `/v1/catalog/locations` },
+		)) as unknown;
+		const items = Array.isArray(data)
+			? data
+			: ((data as Record<string, unknown[]>)["items"] ?? []);
+		return items as models.Location[];
+	}
+}
+
+/** catalog.presets procedures. */
+export class CatalogPresetsNs {
+	constructor(private readonly ctx: ClientContext) {}
+
+	/** catalog.presets.list */
+	async list(params?: { categoryKind?: string }): Promise<models.Preset[]> {
+		const data = (await fetchCachedOrThrow(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{
+				method: "GET",
+				path: `/v1/catalog/presets`,
+				query: { category_kind: params?.categoryKind },
+			},
+		)) as unknown;
+		const items = Array.isArray(data)
+			? data
+			: ((data as Record<string, unknown[]>)["items"] ?? []);
+		return items as models.Preset[];
+	}
+
+	/** catalog.presets.quote */
+	async quote(
+		code: string,
+		params?: { locationCode?: string },
+	): Promise<models.ConfigurationQuote> {
+		const data = await fetchCachedOrThrow(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{
+				method: "GET",
+				path: `/v1/catalog/presets/${code}/quote`,
+				query: { location_code: params?.locationCode },
+			},
+		);
+		return data as models.ConfigurationQuote;
+	}
+}
+
+/** catalog.products procedures. */
+export class CatalogProductsNs {
+	constructor(private readonly ctx: ClientContext) {}
+
+	/** catalog.products.list */
+	async list(params?: {
+		categoryKind?: string;
+		locationCode?: string;
+	}): Promise<models.Product[]> {
+		const data = (await fetchCachedOrThrow(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{
+				method: "GET",
+				path: `/v1/catalog/products`,
+				query: {
+					category_kind: params?.categoryKind,
+					location_code: params?.locationCode,
+				},
+			},
+		)) as unknown;
+		const items = Array.isArray(data)
+			? data
+			: ((data as Record<string, unknown[]>)["items"] ?? []);
+		return items as models.Product[];
+	}
+
+	/** catalog.products.get */
+	async get(code: string): Promise<models.Product> {
+		const data = await fetchCachedOrThrow(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{ method: "GET", path: `/v1/catalog/products/${code}` },
+		);
+		return data as models.Product;
+	}
+
+	/** catalog.products.configurator */
+	async configurator(code: string): Promise<models.Configurator> {
+		const data = await fetchCachedOrThrow(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{ method: "GET", path: `/v1/catalog/products/${code}/configurator` },
+		);
+		return data as models.Configurator;
+	}
+}
+
+/** catalog.* procedures. */
+export class CatalogNs {
+	readonly categories: CatalogCategoriesNs;
+	readonly configure: CatalogConfigureNs;
+	readonly locations: CatalogLocationsNs;
+	readonly presets: CatalogPresetsNs;
+	readonly products: CatalogProductsNs;
+	constructor(ctx: ClientContext) {
+		this.categories = new CatalogCategoriesNs(ctx);
+		this.configure = new CatalogConfigureNs(ctx);
+		this.locations = new CatalogLocationsNs(ctx);
+		this.presets = new CatalogPresetsNs(ctx);
+		this.products = new CatalogProductsNs(ctx);
+	}
+}
+
 /** discord.link procedures. */
 export class DiscordLinkNs {
 	constructor(private readonly ctx: ClientContext) {}

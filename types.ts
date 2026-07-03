@@ -1278,6 +1278,142 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	"/v1/catalog/categories": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** ListCategories */
+		get: operations["catalog.categories.list"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/catalog/configure/quote": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** QuoteConfiguration */
+		post: operations["catalog.configure.quote"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/catalog/locations": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** ListLocations */
+		get: operations["catalog.locations.list"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/catalog/presets": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** ListPresets */
+		get: operations["catalog.presets.list"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/catalog/presets/{code}/quote": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** QuotePreset */
+		get: operations["catalog.presets.quote"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/catalog/products": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** ListProducts */
+		get: operations["catalog.products.list"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/catalog/products/{code}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** GetProduct */
+		get: operations["catalog.products.get"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/catalog/products/{code}/configurator": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** GetConfigurator */
+		get: operations["catalog.products.configurator"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/v1/community/projects/me/engagement": {
 		parameters: {
 			query?: never;
@@ -5325,6 +5461,15 @@ export interface components {
 			name?: string | null;
 			summary?: string | null;
 		};
+		/** Category */
+		Category: {
+			active: boolean;
+			description?: string | null;
+			id: string;
+			kind: string;
+			name: string;
+			sort_order: number;
+		};
 		/** ChannelPref */
 		ChannelPref: {
 			/** @default  */
@@ -5454,6 +5599,52 @@ export interface components {
 		ConfigBlobUploadRequest: {
 			/** @default 0 */
 			size_bytes?: number;
+		};
+		/** ConfigOption */
+		ConfigOption: {
+			addon_code: string;
+			amount_minor: number;
+			default_value: number;
+			dimension: string;
+			is_addon: boolean;
+			label: string;
+			max_value: number;
+			min_value: number;
+			sort_order: number;
+			step: number;
+			unit: string;
+		};
+		/** ConfigSelection */
+		ConfigSelection: {
+			/** @default  */
+			addon_code: string;
+			dimension: string;
+			/** @default 0 */
+			value: number;
+		};
+		/** ConfigurationQuote */
+		ConfigurationQuote: {
+			amount_minor: number;
+			ccy: number;
+			/** @default  */
+			error: string;
+			lines?: components["schemas"]["PriceLine"][];
+			/** @default  */
+			location_code: string;
+			product_code: string;
+			resolved_spec: components["schemas"]["Spec"];
+			valid: boolean;
+		};
+		/** Configurator */
+		Configurator: {
+			base_amount_minor: number;
+			base_spec: components["schemas"]["Spec"];
+			ccy: number;
+			options?: components["schemas"]["ConfigOption"][];
+			price_per_cpu_minor: number;
+			price_per_disk_gb_minor: number;
+			price_per_ram_gb_minor: number;
+			product_code: string;
 		};
 		/** CreateLinkTokenRequest */
 		CreateLinkTokenRequest: {
@@ -6053,6 +6244,16 @@ export interface components {
 			source?: components["schemas"]["TrustState"] | null;
 			version?: string | null;
 		};
+		/** Location */
+		Location: {
+			active: boolean;
+			city: string;
+			code: string;
+			country_code: string;
+			id: string;
+			name: string;
+			sort_order: number;
+		};
 		/** ManifestComponent */
 		ManifestComponent: {
 			path: string;
@@ -6539,25 +6740,27 @@ export interface components {
 			proxy_type?: string | null;
 			server_role?: components["schemas"]["ServerRole"] | null;
 		};
-		/** Product */
-		Product: {
+		/** Preset */
+		Preset: {
 			active: boolean;
 			amount_minor: number;
 			ccy: number;
 			code: string;
-			country_code: string;
 			description?: string | null;
 			extra?: {
 				[key: string]: unknown;
 			} | null;
-			geo_source: string;
 			id: string;
-			interval: string;
 			name: string;
-			price_country_code?: string | null;
-			product_type: string;
-			provider_supported: boolean;
-			used_fallback: boolean;
+			product_code: string;
+			sort_order: number;
+			spec: components["schemas"]["Spec"];
+			tier: string;
+		};
+		/** PriceLine */
+		PriceLine: {
+			amount_minor: number;
+			label: string;
 		};
 		/** ProfileActivityHeatmap */
 		ProfileActivityHeatmap: {
@@ -6935,6 +7138,13 @@ export interface components {
 			tax_kind: string;
 			tax_minor: number;
 			tax_rate_bp: number;
+		};
+		/** QuoteConfigurationRequest */
+		QuoteConfigurationRequest: {
+			/** @default  */
+			location_code?: string;
+			product_code: string;
+			selections?: components["schemas"]["ConfigSelection"][];
 		};
 		/** QuoteRequest */
 		QuoteRequest: {
@@ -7499,6 +7709,16 @@ export interface components {
 			twitter_url?: string | null;
 			website_url?: string | null;
 			youtube_url?: string | null;
+		};
+		/** Spec */
+		Spec: {
+			bandwidth_mbps: number;
+			cpu_class: string;
+			cpu_cores: number;
+			disk_gb: number;
+			disk_kind: string;
+			ram_mb: number;
+			traffic_gb: number;
 		};
 		/** StatusOverrideItem */
 		StatusOverrideItem: {
@@ -8582,6 +8802,44 @@ export interface components {
 			file: string;
 			/** @default true */
 			sync: boolean | string;
+		};
+		/** Product */
+		billing_Product: {
+			active: boolean;
+			amount_minor: number;
+			ccy: number;
+			code: string;
+			country_code: string;
+			description?: string | null;
+			extra?: {
+				[key: string]: unknown;
+			} | null;
+			geo_source: string;
+			id: string;
+			interval: string;
+			name: string;
+			price_country_code?: string | null;
+			product_type: string;
+			provider_supported: boolean;
+			used_fallback: boolean;
+		};
+		/** Product */
+		catalog_Product: {
+			active: boolean;
+			base_amount_minor: number;
+			category_kind: string;
+			ccy: number;
+			code: string;
+			configurable: boolean;
+			description?: string | null;
+			extra?: {
+				[key: string]: unknown;
+			} | null;
+			id: string;
+			location_codes?: string[];
+			name: string;
+			sort_order: number;
+			spec: components["schemas"]["Spec"];
 		};
 		/** ProfilePrivacy */
 		me_ProfilePrivacy: {
@@ -10976,7 +11234,7 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					"application/json": components["schemas"]["Product"][];
+					"application/json": components["schemas"]["billing_Product"][];
 				};
 			};
 		};
@@ -11787,6 +12045,291 @@ export interface operations {
 				};
 				content: {
 					"application/json": components["schemas"]["DeleteBuildResult"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"catalog.categories.list": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Category"][];
+				};
+			};
+		};
+	};
+	"catalog.configure.quote": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				"application/json": components["schemas"]["QuoteConfigurationRequest"];
+			};
+		};
+		responses: {
+			/** @description Document created, URL follows */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ConfigurationQuote"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"catalog.locations.list": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Location"][];
+				};
+			};
+		};
+	};
+	"catalog.presets.list": {
+		parameters: {
+			query?: {
+				category_kind?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Preset"][];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"catalog.presets.quote": {
+		parameters: {
+			query?: {
+				location_code?: string | null;
+			};
+			header?: never;
+			path: {
+				code: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["ConfigurationQuote"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"catalog.products.list": {
+		parameters: {
+			query?: {
+				category_kind?: string | null;
+				location_code?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["catalog_Product"][];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"catalog.products.get": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				code: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["catalog_Product"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"catalog.products.configurator": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				code: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Configurator"];
 				};
 			};
 			/** @description Bad request syntax or unsupported method */
