@@ -57,6 +57,15 @@ export class Me extends Resource<Data> {
 		});
 	}
 
+	/** me.billing.snapshot */
+	async billingSnapshot(): Promise<models.BillingSnapshot> {
+		return fetchCachedOrThrow<models.BillingSnapshot>(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{ method: "GET", path: `/v1/billing/snapshot` },
+		);
+	}
+
 	/** builds.list */
 	async buildsList(): Promise<Build[]> {
 		const data = await fetchCachedOrThrow<unknown>(
@@ -626,12 +635,12 @@ export class Me extends Resource<Data> {
 	}
 
 	/** Subscribe to `user.tickets` (private realtime). */
-	onTickets(): TopicSubscription {
+	onTickets(): TopicSubscription<models.TicketList> {
 		return new TopicSubscription(this.ctx.realtime, "user.tickets");
 	}
 
 	/** Subscribe to `user.billing` (private realtime). */
-	onBilling(): TopicSubscription {
+	onBilling(): TopicSubscription<models.BillingSnapshot> {
 		return new TopicSubscription(this.ctx.realtime, "user.billing");
 	}
 

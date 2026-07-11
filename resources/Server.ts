@@ -943,7 +943,7 @@ export class Server extends Resource<Data> {
 	}
 
 	/** Subscribe to `monitoring.live_status` (public realtime). */
-	onLiveStatus(): TopicSubscription {
+	onLiveStatus(): TopicSubscription<models.LiveStatus> {
 		return new TopicSubscription(this.ctx.realtime, "monitoring.live_status");
 	}
 
@@ -956,7 +956,7 @@ export class Server extends Resource<Data> {
 	}
 
 	/** Subscribe to `project.tickets.{server_id}` (private realtime). */
-	onTickets(): TopicSubscription {
+	onTickets(): TopicSubscription<models.TicketList> {
 		return new TopicSubscription(
 			this.ctx.realtime,
 			`project.tickets.${this.id}`,

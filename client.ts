@@ -39,6 +39,7 @@ import {
 	UpdatesNs,
 	UsersNs,
 	VerificationNs,
+	VerifiedUpdatesNs,
 	WhitelistNs,
 } from "./procedures";
 
@@ -69,6 +70,7 @@ export class LeavePulse {
 	readonly updates: UpdatesNs;
 	readonly users: UsersNs;
 	readonly verification: VerificationNs;
+	readonly verifiedUpdates: VerifiedUpdatesNs;
 	readonly whitelist: WhitelistNs;
 
 	constructor(
@@ -115,6 +117,7 @@ export class LeavePulse {
 		this.updates = new UpdatesNs(this.ctx);
 		this.users = new UsersNs(this.ctx);
 		this.verification = new VerificationNs(this.ctx);
+		this.verifiedUpdates = new VerifiedUpdatesNs(this.ctx);
 		this.whitelist = new WhitelistNs(this.ctx);
 	}
 

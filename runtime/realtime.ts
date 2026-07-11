@@ -227,8 +227,12 @@ export class RealtimeTransport {
 /**
  * A handle returned by `resource.subscribe()`. Register handlers with `.on(...)`
  * and tear down with `.close()`.
+ *
+ * `TPayload` is the topic's event payload type: a generated `resource.onX()`
+ * method returns `TopicSubscription<PayloadType>` so `.on("update", …)` receives
+ * a typed message. It defaults to `unknown` for topics with no declared payload.
  */
-export class TopicSubscription {
+export class TopicSubscription<TPayload = unknown> {
 	private readonly disposers: Array<() => void> = [];
 
 	constructor(
@@ -236,8 +240,9 @@ export class TopicSubscription {
 		private readonly topic: string,
 	) {}
 
-	/** Register a handler for an event kind on this topic. */
-	on<T = unknown>(event: RealtimeEvent, handler: RealtimeHandler<T>): this {
+	/** Register a handler for an event kind on this topic. Defaults the payload
+	 * to the subscription's `TPayload`; pass an explicit `T` to narrow further. */
+	on<T = TPayload>(event: RealtimeEvent, handler: RealtimeHandler<T>): this {
 		void this.transport
 			.subscribe(this.topic, event, handler as RealtimeHandler)
 			.then((dispose) => this.disposers.push(dispose));

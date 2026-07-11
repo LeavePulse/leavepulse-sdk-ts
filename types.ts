@@ -1049,6 +1049,23 @@ export interface paths {
 		patch: operations["refundRequest.cancel"];
 		trace?: never;
 	};
+	"/v1/billing/snapshot": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** BillingSnapshot */
+		get: operations["me.billing.snapshot"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/v1/billing/subscriptions": {
 		parameters: {
 			query?: never;
@@ -4876,6 +4893,46 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	"/v1/verified/updates/manifest": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Resolve the latest verified-plugin update manifest
+		 * @description Return the signed manifest for the given channel and platform, honoring rollout rules. 404 when no manifest matches.
+		 */
+		get: operations["verified_updates.manifest"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/verified/updates/report": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Ingest a verified-plugin update lifecycle report
+		 * @description Record a check/download/apply event for rollout telemetry.
+		 */
+		post: operations["verified_updates.report"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/v1/whitelist/bindings": {
 		parameters: {
 			query?: never;
@@ -5318,6 +5375,14 @@ export interface components {
 		/** BatchResolveResponse */
 		BatchResolveResponse: {
 			items?: components["schemas"]["PlatformPermsRow"][];
+		};
+		/** BillingSnapshot */
+		BillingSnapshot: {
+			/** @default snapshot */
+			kind: string;
+			orders: components["schemas"]["OrderList"];
+			subscriptions: components["schemas"]["Subscription"][];
+			updated_at: string;
 		};
 		/** BridgeSettings */
 		BridgeSettings: {
@@ -11359,6 +11424,26 @@ export interface operations {
 							| unknown[];
 						status_code: number;
 					};
+				};
+			};
+		};
+	};
+	"me.billing.snapshot": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["BillingSnapshot"];
 				};
 			};
 		};
@@ -20199,6 +20284,90 @@ export interface operations {
 				};
 				content: {
 					"application/json": components["schemas"]["PublicProfile"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"verified_updates.manifest": {
+		parameters: {
+			query?: {
+				channel?: string;
+				platform?: string;
+				server_id?: components["schemas"]["Snowflake"] | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["UpdateManifest"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"verified_updates.report": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				"application/json": components["schemas"]["UpdateReportInput"];
+			};
+		};
+		responses: {
+			/** @description Document created, URL follows */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["UpdateReportAck"];
 				};
 			};
 			/** @description Bad request syntax or unsupported method */

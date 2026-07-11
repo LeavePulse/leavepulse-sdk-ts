@@ -18,6 +18,7 @@ export type BatchPublicProfilesResponse =
 export type BatchResolveRequest = components["schemas"]["BatchResolveRequest"];
 export type BatchResolveResponse =
 	components["schemas"]["BatchResolveResponse"];
+export type BillingSnapshot = components["schemas"]["BillingSnapshot"];
 export type BridgeSettings = components["schemas"]["BridgeSettings"];
 export type BridgeSettingsUpdateRequest =
 	components["schemas"]["BridgeSettingsUpdateRequest"];

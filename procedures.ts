@@ -1300,6 +1300,43 @@ export class VerificationNs {
 	}
 }
 
+/** verified_updates.* procedures. */
+export class VerifiedUpdatesNs {
+	constructor(private readonly ctx: ClientContext) {}
+
+	/** verified_updates.manifest */
+	async manifest(params?: {
+		channel?: string;
+		platform?: string;
+		serverId?: Snowflake;
+	}): Promise<models.UpdateManifest> {
+		return fetchCachedOrThrow<models.UpdateManifest>(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{
+				method: "GET",
+				path: `/v1/verified/updates/manifest`,
+				query: {
+					channel: params?.channel,
+					platform: params?.platform,
+					server_id: params?.serverId,
+				},
+			},
+		);
+	}
+
+	/** verified_updates.report */
+	async report(
+		body: models.UpdateReportInput,
+	): Promise<models.UpdateReportAck> {
+		return this.ctx.transport.request<models.UpdateReportAck>({
+			method: "POST",
+			path: `/v1/verified/updates/report`,
+			body,
+		});
+	}
+}
+
 /** whitelist.bindings procedures. */
 export class WhitelistBindingsNs {
 	constructor(private readonly ctx: ClientContext) {}
