@@ -1896,6 +1896,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	"/v1/launcher/updates/manifests": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List launcher update manifests for a channel
+		 * @description Return every published manifest on the channel, one per platform. Unlike `/manifest` this ignores rollout rules and never 404s, so download pages and release tooling can enumerate what shipped.
+		 */
+		get: operations["updates.manifests"];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/v1/launcher/updates/manifests/{channel}/{platform}": {
 		parameters: {
 			query?: never;
@@ -13653,6 +13673,46 @@ export interface operations {
 				};
 				content: {
 					"application/json": components["schemas"]["UpdateManifest"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"updates.manifests": {
+		parameters: {
+			query?: {
+				channel?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Request fulfilled, document follows */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["UpdateManifest"][];
 				};
 			};
 			/** @description Bad request syntax or unsupported method */

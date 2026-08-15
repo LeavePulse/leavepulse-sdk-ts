@@ -1135,6 +1135,21 @@ export class UpdatesNs {
 		);
 	}
 
+	/** updates.manifests */
+	async manifests(params?: {
+		channel?: string;
+	}): Promise<models.UpdateManifest[]> {
+		return fetchCachedOrThrow<models.UpdateManifest[]>(
+			this.ctx.transport,
+			this.ctx.etagStore,
+			{
+				method: "GET",
+				path: `/v1/launcher/updates/manifests`,
+				query: { channel: params?.channel },
+			},
+		);
+	}
+
 	/** updates.manifest_upsert */
 	async manifestUpsert(
 		channel: string,
