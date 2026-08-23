@@ -16,8 +16,14 @@ import type { Identified } from "./cache";
 /** Extract an instance id from a payload. Resources key on different fields:
  * most use `id`, some use a domain id (`user_id`). When `idPath` is given the
  * id lives at a nested path (`["summary", "id"]` for an envelope), so we walk it
- * directly. Otherwise: top-level `id`, then the first `*_id` field, so identity
- * mapping works regardless of the schema's id name. */
+ * directly. Otherwise: top-level `id`, then a `key` (resources addressed by
+ * name, like one env variable), then the first `*_id` field.
+ *
+ * `owner_id` and `owner` are excluded from that last guess: they identify what
+ * a resource BELONGS to, not the resource. Without that, one env variable —
+ * `{owner, owner_id, key}` — resolved its id to the owning service, so a write
+ * aimed at a variable addressed the owner's name instead and would have created
+ * a variable called after the service. */
 export function extractId(
 	data: Record<string, unknown>,
 	idPath?: readonly string[],
@@ -34,9 +40,12 @@ export function extractId(
 	}
 	const direct = data.id;
 	if (typeof direct === "string" || typeof direct === "number") return direct;
-	for (const [key, value] of Object.entries(data)) {
+	const named = data.key;
+	if (typeof named === "string" || typeof named === "number") return named;
+	for (const [field, value] of Object.entries(data)) {
+		if (field === "owner_id" || field === "owner") continue;
 		if (
-			key.endsWith("_id") &&
+			field.endsWith("_id") &&
 			(typeof value === "string" || typeof value === "number")
 		) {
 			return value;
