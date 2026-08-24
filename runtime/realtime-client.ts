@@ -60,6 +60,48 @@ interface PendingRequest {
 
 const DEFAULT_MIN_MS = 500;
 const DEFAULT_MAX_MS = 30_000;
+/**
+ * How long before a ws-token expires to fetch and send the next one.
+ *
+ * The gateway accepts an `auth` frame at any point in a session and rebinds the
+ * socket, but nothing was ever sending a second one: the token was presented
+ * once at connect and then left to rot. A ws-token lives two minutes, so every
+ * live subscription was torn down and rebuilt on that cycle — visible on the
+ * server as a matched pair of "connection closed" every 120s, and to an
+ * operator as live metrics that stall, because the agent's fast-sample tier is
+ * driven by subscriber count and dropped to idle in each gap.
+ *
+ * The margin has to cover fetching a fresh token (a round trip to auth-service)
+ * plus clock skew between the browser and the issuer.
+ */
+const AUTH_REFRESH_MARGIN_MS = 20_000;
+/** Never re-arm faster than this, however short-lived the token claims to be. */
+const AUTH_REFRESH_MIN_MS = 5_000;
+
+/**
+ * Milliseconds until a JWT's `exp`, or null if it carries no usable one.
+ *
+ * Deliberately does not verify the signature — the client cannot, and does not
+ * need to: this only decides WHEN to ask for the next token. A malformed or
+ * unsigned token yields null and refresh stays off, leaving the previous
+ * reconnect behaviour rather than a tight loop.
+ */
+function millisUntilExpiry(token: string): number | null {
+	const parts = token.split(".");
+	if (parts.length !== 3) return null;
+	try {
+		const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+		const padded = base64.padEnd(
+			base64.length + ((4 - (base64.length % 4)) % 4),
+			"=",
+		);
+		const claims = JSON.parse(atob(padded)) as { exp?: unknown };
+		if (typeof claims.exp !== "number") return null;
+		return claims.exp * 1000 - Date.now();
+	} catch {
+		return null;
+	}
+}
 
 /** Decode a JSON payload carried in an Event/Reply `data` byte field. */
 function decodeJson(bytes: Uint8Array): unknown {
@@ -94,6 +136,9 @@ export class RealtimeClient {
 	// "Authentication required for private topic" and we needlessly reconnect).
 	private welcomed: Promise<void> | null = null;
 	private resolveWelcome: (() => void) | null = null;
+	// Pending re-auth for the CURRENT socket. Cleared on close so a timer from a
+	// dead socket cannot fire an auth frame into its replacement.
+	private authRefresh: ReturnType<typeof setTimeout> | null = null;
 
 	constructor(private readonly opts: RealtimeClientOptions) {}
 
@@ -148,6 +193,9 @@ export class RealtimeClient {
 
 	close(): void {
 		this.closedByUser = true;
+		// Explicit close bypasses onClose (we drop the socket ourselves), so the
+		// refresh timer has to be cancelled here too or it outlives the client.
+		this.clearAuthRefresh();
 		this.subscriptions.clear();
 		for (const p of this.pending.values())
 			p.reject(new Error("realtime client closed"));
@@ -220,6 +268,7 @@ export class RealtimeClient {
 					body: { case: "auth", value: { token } },
 				}),
 			);
+			this.scheduleAuthRefresh(token);
 		}
 		// Wait for the gateway's `welcome` (auth applied) before (re)subscribing,
 		// so private topics aren't requested on an un-bound socket. The gate is
@@ -231,7 +280,56 @@ export class RealtimeClient {
 		this.reconnectAttempts = 0;
 	}
 
+	/**
+	 * Send a fresh token over the OPEN socket shortly before this one expires.
+	 *
+	 * Re-authenticating in place is what keeps a long-lived subscription alive:
+	 * the alternative is letting the token lapse and being reconnected, which
+	 * drops every subscription for the duration and, for subscriber-driven
+	 * sources, stops the upstream feed entirely until it is re-established.
+	 */
+	private scheduleAuthRefresh(token: string): void {
+		this.clearAuthRefresh();
+		if (!this.opts.getToken) return;
+		const remaining = millisUntilExpiry(token);
+		if (remaining === null) return;
+		const delay = Math.max(
+			AUTH_REFRESH_MIN_MS,
+			remaining - AUTH_REFRESH_MARGIN_MS,
+		);
+		this.authRefresh = setTimeout(() => {
+			void this.refreshAuth();
+		}, delay);
+	}
+
+	private async refreshAuth(): Promise<void> {
+		const socket = this.socket;
+		if (!socket || !this.opts.getToken) return;
+		let next: string | null = null;
+		try {
+			next = await this.opts.getToken();
+		} catch {
+			next = null;
+		}
+		// Nothing to send, or the socket died while we were fetching: leave it to
+		// the reconnect path rather than authenticating a socket that is gone.
+		if (!next || this.socket !== socket) return;
+		this.sendFrame(
+			create(ClientFrameSchema, {
+				body: { case: "auth", value: { token: next } },
+			}),
+		);
+		this.scheduleAuthRefresh(next);
+	}
+
+	private clearAuthRefresh(): void {
+		if (this.authRefresh === null) return;
+		clearTimeout(this.authRefresh);
+		this.authRefresh = null;
+	}
+
 	private onClose(): void {
+		this.clearAuthRefresh();
 		this.socket = null;
 		this.connecting = null;
 		this.authenticated = false;
