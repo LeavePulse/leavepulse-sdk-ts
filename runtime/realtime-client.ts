@@ -87,10 +87,13 @@ const AUTH_REFRESH_MIN_MS = 5_000;
  * reconnect behaviour rather than a tight loop.
  */
 function millisUntilExpiry(token: string): number | null {
-	const parts = token.split(".");
-	if (parts.length !== 3) return null;
+	// Destructured rather than indexed: consumers compile this file under their
+	// own tsconfig, and one with noUncheckedIndexedAccess types parts[1] as
+	// possibly undefined however the length was checked.
+	const [header, payload, signature] = token.split(".");
+	if (!header || !payload || !signature) return null;
 	try {
-		const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+		const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
 		const padded = base64.padEnd(
 			base64.length + ((4 - (base64.length % 4)) % 4),
 			"=",
