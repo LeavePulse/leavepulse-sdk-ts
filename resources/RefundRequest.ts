@@ -23,7 +23,7 @@ export class RefundRequest extends Resource<Data> {
 	async cancel(): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/billing/refund-requests/${this.id}/cancel`,
+			path: `/v1/billing/refund-requests/${encodeURIComponent(String(this.id))}/cancel`,
 		});
 		this.ctx.hydrate("RefundRequest", data);
 		return this;

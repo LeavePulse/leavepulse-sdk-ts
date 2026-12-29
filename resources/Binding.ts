@@ -44,7 +44,7 @@ export class Binding extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/whitelist/bindings/${this.id}/direct/entries`,
+				path: `/v1/whitelist/bindings/${encodeURIComponent(String(this.id))}/direct/entries`,
 				query: { page: params?.page, per_page: params?.perPage },
 			},
 		);
@@ -54,7 +54,7 @@ export class Binding extends Resource<Data> {
 	async delete(): Promise<this> {
 		await this.ctx.transport.request({
 			method: "DELETE",
-			path: `/v1/whitelist/bindings/${this.id}`,
+			path: `/v1/whitelist/bindings/${encodeURIComponent(String(this.id))}`,
 		});
 		return this;
 	}
@@ -63,7 +63,7 @@ export class Binding extends Resource<Data> {
 	async update(body: models.WhitelistBindingWriteRequest): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/whitelist/bindings/${this.id}`,
+			path: `/v1/whitelist/bindings/${encodeURIComponent(String(this.id))}`,
 			body,
 		});
 		this.ctx.hydrate("Binding", data);
@@ -76,7 +76,7 @@ export class Binding extends Resource<Data> {
 	}): Promise<models.WhitelistBindingTestResult> {
 		return this.ctx.transport.request<models.WhitelistBindingTestResult>({
 			method: "POST",
-			path: `/v1/whitelist/bindings/${this.id}/actions/test-notifications`,
+			path: `/v1/whitelist/bindings/${encodeURIComponent(String(this.id))}/actions/test-notifications`,
 			query: { audience: params?.audience },
 		});
 	}
@@ -87,7 +87,7 @@ export class Binding extends Resource<Data> {
 	): Promise<models.WhitelistDirectEntry> {
 		return this.ctx.transport.request<models.WhitelistDirectEntry>({
 			method: "POST",
-			path: `/v1/whitelist/bindings/${this.id}/direct/entries`,
+			path: `/v1/whitelist/bindings/${encodeURIComponent(String(this.id))}/direct/entries`,
 			body,
 		});
 	}
@@ -98,7 +98,7 @@ export class Binding extends Resource<Data> {
 	): Promise<models.WhitelistDirectRemoval> {
 		return this.ctx.transport.request<models.WhitelistDirectRemoval>({
 			method: "DELETE",
-			path: `/v1/whitelist/bindings/${this.id}/direct/entries/${entryId}`,
+			path: `/v1/whitelist/bindings/${encodeURIComponent(String(this.id))}/direct/entries/${encodeURIComponent(String(entryId))}`,
 		});
 	}
 }

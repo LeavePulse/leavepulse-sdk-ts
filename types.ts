@@ -2112,29 +2112,9 @@ export interface paths {
 		put?: never;
 		/**
 		 * Issue Minecraft link code
-		 * @description Issue a one-time link code for the in-game Minecraft handshake. The player redeems it on the server side via ``/me/minecraft/link/complete``.
+		 * @description Issue a one-time link code for the in-game Minecraft handshake. The player redeems it by typing it in-game on a server; the server completes the link, never this API.
 		 */
 		post: operations["me.minecraft.link_code"];
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/v1/me/minecraft/link/complete": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Complete Minecraft account link
-		 * @description Redeem a one-time link code emitted by the Minecraft plugin handshake and attach the resulting Minecraft identity to the current authenticated user.
-		 */
-		post: operations["me.minecraft.complete_link"];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -2840,7 +2820,7 @@ export interface paths {
 		};
 		/**
 		 * TOTP status
-		 * @description Return whether time-based MFA (TOTP) is enabled for the current user, plus when it was enrolled.
+		 * @description Return whether time-based MFA (TOTP) is enabled for the current user, plus when it was enrolled and how many recovery codes are left.
 		 */
 		get: operations["me.totp.status"];
 		put?: never;
@@ -2882,9 +2862,29 @@ export interface paths {
 		put?: never;
 		/**
 		 * Confirm TOTP enrollment
-		 * @description Activate MFA by verifying a code produced by the authenticator app for the pending secret created by ``begin``.
+		 * @description Activate MFA by verifying a code produced by the authenticator app for the pending secret created by ``begin``. With ``with_recovery_codes`` the answer holds ten recovery codes, shown only this once.
 		 */
 		post: operations["me.totp.confirm"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/me/totp/actions/create-recovery-codes": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Create recovery codes
+		 * @description Replace the recovery codes with ten new ones, shown only this once; the old set stops working. Needs a recent sign-in and a code from the app or an unused recovery code.
+		 */
+		post: operations["me.totp.create_recovery_codes"];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -2905,6 +2905,26 @@ export interface paths {
 		 * @description Remove the user's MFA enrollment after verifying a current TOTP code.
 		 */
 		post: operations["me.totp.disable"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/v1/me/totp/actions/mark-recovery-codes-saved": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Mark recovery codes as saved
+		 * @description Record that the person kept the current set of recovery codes. Repeating it changes nothing.
+		 */
+		post: operations["me.totp.mark_recovery_codes_saved"];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -5720,10 +5740,10 @@ export interface components {
 		/** ConfigSelection */
 		ConfigSelection: {
 			/** @default  */
-			addon_code: string;
+			addon_code?: string;
 			dimension: string;
 			/** @default 0 */
-			value: number;
+			value?: number;
 		};
 		/** ConfigurationQuote */
 		ConfigurationQuote: {
@@ -6026,14 +6046,14 @@ export interface components {
 		/** EmailConfirmRequestPayload */
 		EmailConfirmRequestPayload: {
 			/** @default  */
-			audience: string;
+			audience?: string;
 		};
 		/** EmailConfirmRequestResult */
 		EmailConfirmRequestResult: {
 			/** @default  */
-			detail: string;
+			detail?: string;
 			/** @default false */
-			sent: boolean;
+			sent?: boolean;
 		};
 		/** EmailConfirmResult */
 		EmailConfirmResult: {
@@ -6268,20 +6288,6 @@ export interface components {
 		LikedCommentIds: {
 			comment_ids: components["schemas"]["Snowflake"][];
 		};
-		/** LinkCompletionRequest */
-		LinkCompletionRequest: {
-			code: string;
-			minecraft_nick: string;
-			minecraft_uuid: string;
-			project_id: components["schemas"]["Snowflake"];
-			server_id: components["schemas"]["Snowflake"];
-		};
-		/** LinkCompletionResponse */
-		LinkCompletionResponse: {
-			account?: components["schemas"]["LinkedMinecraftAccount"] | null;
-			status: string;
-			user_id?: components["schemas"]["Snowflake"] | null;
-		};
 		/**
 		 * LinkResultStatus
 		 * @description Outcome of completing a Discord link.
@@ -6307,18 +6313,6 @@ export interface components {
 		LinkTokenResult: {
 			expires_at: string;
 			token: string;
-		};
-		/** LinkedMinecraftAccount */
-		LinkedMinecraftAccount: {
-			account_type: components["schemas"]["MinecraftAccountType"];
-			id: components["schemas"]["Snowflake"];
-			identity_scope_id?: components["schemas"]["Snowflake"] | null;
-			identity_scope_type: components["schemas"]["MinecraftIdentityScopeType"];
-			link_source: components["schemas"]["MinecraftLinkSource"];
-			minecraft_nick: string;
-			minecraft_uuid: string;
-			proof_server_id?: components["schemas"]["Snowflake"] | null;
-			verification_status: components["schemas"]["MinecraftVerificationStatus"];
 		};
 		/** LiveDashboardStats */
 		LiveDashboardStats: {
@@ -8126,10 +8120,28 @@ export interface components {
 		TotpCodeRequest: {
 			code: string;
 		};
+		/** TotpConfirmRequest */
+		TotpConfirmRequest: {
+			code: string;
+			/** @default false */
+			with_recovery_codes?: boolean;
+		};
 		/** TotpStatus */
 		TotpStatus: {
 			created_at?: string | null;
 			enabled: boolean;
+			recovery_codes_created_at?: string | null;
+			recovery_codes_left?: number | null;
+			recovery_codes_saved_at?: string | null;
+		};
+		/** TotpStatusWithCodes */
+		TotpStatusWithCodes: {
+			created_at?: string | null;
+			enabled: boolean;
+			recovery_codes?: string[];
+			recovery_codes_created_at?: string | null;
+			recovery_codes_left?: number | null;
+			recovery_codes_saved_at?: string | null;
 		};
 		/**
 		 * TranslationStatus
@@ -8183,12 +8195,15 @@ export interface components {
 			};
 			download_url?: string | null;
 			download_urls?: string[];
+			expires_at?: number | null;
 			file_name: string;
+			issued_at?: number | null;
 			modrinth_url?: string | null;
 			platform: string;
 			product: string;
 			sha256: string;
 			signature?: string | null;
+			signature_v4?: string | null;
 			signature_version?: string | null;
 			version: string;
 		};
@@ -8223,11 +8238,11 @@ export interface components {
 			current_version?: string | null;
 			detail?: string | null;
 			/** @default unknown */
-			event: string;
+			event?: string;
 			platform?: string | null;
 			server_id?: components["schemas"]["Snowflake"] | null;
 			/** @default unknown */
-			status: string;
+			status?: string;
 			target_version?: string | null;
 		};
 		/** UserEngagement */
@@ -8924,7 +8939,7 @@ export interface components {
 			/** Format: binary */
 			file: string;
 			/** @default true */
-			sync: boolean | string;
+			sync?: boolean | string;
 		};
 		/** ProfilePrivacy */
 		me_ProfilePrivacy: {
@@ -14151,48 +14166,6 @@ export interface operations {
 			};
 		};
 	};
-	"me.minecraft.complete_link": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		requestBody: {
-			content: {
-				"application/json": components["schemas"]["LinkCompletionRequest"];
-			};
-		};
-		responses: {
-			/** @description Document created, URL follows */
-			201: {
-				headers: {
-					[name: string]: unknown;
-				};
-				content: {
-					"application/json": components["schemas"]["LinkCompletionResponse"];
-				};
-			};
-			/** @description Bad request syntax or unsupported method */
-			400: {
-				headers: {
-					[name: string]: unknown;
-				};
-				content: {
-					"application/json": {
-						detail: string;
-						extra?:
-							| null
-							| {
-									[key: string]: unknown;
-							  }
-							| unknown[];
-						status_code: number;
-					};
-				};
-			};
-		};
-	};
 	"me.minecraft.official_link_start": {
 		parameters: {
 			query?: never;
@@ -15581,6 +15554,49 @@ export interface operations {
 		};
 		requestBody: {
 			content: {
+				"application/json": components["schemas"]["TotpConfirmRequest"];
+			};
+		};
+		responses: {
+			/** @description Document created, URL follows */
+			201: {
+				headers: {
+					"cache-control"?: string;
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["TotpStatusWithCodes"];
+				};
+			};
+			/** @description Bad request syntax or unsupported method */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						detail: string;
+						extra?:
+							| null
+							| {
+									[key: string]: unknown;
+							  }
+							| unknown[];
+						status_code: number;
+					};
+				};
+			};
+		};
+	};
+	"me.totp.create_recovery_codes": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
 				"application/json": components["schemas"]["TotpCodeRequest"];
 			};
 		};
@@ -15588,10 +15604,11 @@ export interface operations {
 			/** @description Document created, URL follows */
 			201: {
 				headers: {
+					"cache-control"?: string;
 					[name: string]: unknown;
 				};
 				content: {
-					"application/json": components["schemas"]["TotpStatus"];
+					"application/json": components["schemas"]["TotpStatusWithCodes"];
 				};
 			};
 			/** @description Bad request syntax or unsupported method */
@@ -15652,6 +15669,26 @@ export interface operations {
 							| unknown[];
 						status_code: number;
 					};
+				};
+			};
+		};
+	};
+	"me.totp.mark_recovery_codes_saved": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Document created, URL follows */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["TotpStatus"];
 				};
 			};
 		};

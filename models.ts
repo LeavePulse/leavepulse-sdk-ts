@@ -142,16 +142,10 @@ export type LaunchManifestWhitelist =
 	components["schemas"]["LaunchManifestWhitelist"];
 export type LifecycleState = components["schemas"]["LifecycleState"];
 export type LikedCommentIds = components["schemas"]["LikedCommentIds"];
-export type LinkCompletionRequest =
-	components["schemas"]["LinkCompletionRequest"];
-export type LinkCompletionResponse =
-	components["schemas"]["LinkCompletionResponse"];
 export type LinkResultStatus = components["schemas"]["LinkResultStatus"];
 export type LinkSession = components["schemas"]["LinkSession"];
 export type LinkSessionStatus = components["schemas"]["LinkSessionStatus"];
 export type LinkTokenResult = components["schemas"]["LinkTokenResult"];
-export type LinkedMinecraftAccount =
-	components["schemas"]["LinkedMinecraftAccount"];
 export type LiveDashboardStats = components["schemas"]["LiveDashboardStats"];
 export type LiveStatus = components["schemas"]["LiveStatus"];
 export type Location = components["schemas"]["Location"];
@@ -169,15 +163,12 @@ export type MinecraftGroupTarget =
 	components["schemas"]["MinecraftGroupTarget"];
 export type MinecraftGroupTargets =
 	components["schemas"]["MinecraftGroupTargets"];
-export type MinecraftIdentityScopeType =
-	components["schemas"]["MinecraftIdentityScopeType"];
 export type MinecraftIdentityState =
 	components["schemas"]["MinecraftIdentityState"];
 export type MinecraftLinkCodeRequest =
 	components["schemas"]["MinecraftLinkCodeRequest"];
 export type MinecraftLinkCodeResponse =
 	components["schemas"]["MinecraftLinkCodeResponse"];
-export type MinecraftLinkSource = components["schemas"]["MinecraftLinkSource"];
 export type MinecraftOfficialLinkStart =
 	components["schemas"]["MinecraftOfficialLinkStart"];
 export type MinecraftPendingChallenge =
@@ -430,7 +421,9 @@ export type TicketStatusUpdateRequest =
 export type TicketSummary = components["schemas"]["TicketSummary"];
 export type TotpBeginResult = components["schemas"]["TotpBeginResult"];
 export type TotpCodeRequest = components["schemas"]["TotpCodeRequest"];
+export type TotpConfirmRequest = components["schemas"]["TotpConfirmRequest"];
 export type TotpStatus = components["schemas"]["TotpStatus"];
+export type TotpStatusWithCodes = components["schemas"]["TotpStatusWithCodes"];
 export type TranslationStatus = components["schemas"]["TranslationStatus"];
 export type TrustState = components["schemas"]["TrustState"];
 export type UnlinkedMinecraftAccount =

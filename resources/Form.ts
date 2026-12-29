@@ -25,7 +25,10 @@ export class Form extends Resource<Data> {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/whitelist/forms/${this.id}` },
+			{
+				method: "GET",
+				path: `/v1/whitelist/forms/${encodeURIComponent(String(this.id))}`,
+			},
 		);
 		let hydrated = data as Record<string, unknown>;
 		const id = extractId(hydrated);
@@ -57,7 +60,7 @@ export class Form extends Resource<Data> {
 	async delete(): Promise<this> {
 		await this.ctx.transport.request({
 			method: "DELETE",
-			path: `/v1/whitelist/forms/${this.id}`,
+			path: `/v1/whitelist/forms/${encodeURIComponent(String(this.id))}`,
 		});
 		return this;
 	}
@@ -66,7 +69,7 @@ export class Form extends Resource<Data> {
 	async update(body: models.WhitelistFormUpdateRequest): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/whitelist/forms/${this.id}`,
+			path: `/v1/whitelist/forms/${encodeURIComponent(String(this.id))}`,
 			body,
 		});
 		this.ctx.hydrate("Form", data);
@@ -79,7 +82,7 @@ export class Form extends Resource<Data> {
 	): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/whitelist/forms/${this.id}/import-mapping`,
+			path: `/v1/whitelist/forms/${encodeURIComponent(String(this.id))}/import-mapping`,
 			body,
 		});
 		this.ctx.hydrate("Form", data);

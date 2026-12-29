@@ -148,7 +148,7 @@ export class Me extends Resource<Data> {
 	): Promise<models.MinecraftUnlinkResult> {
 		return this.ctx.transport.request<models.MinecraftUnlinkResult>({
 			method: "DELETE",
-			path: `/v1/me/minecraft/accounts/${accountId}`,
+			path: `/v1/me/minecraft/accounts/${encodeURIComponent(String(accountId))}`,
 		});
 	}
 
@@ -159,17 +159,6 @@ export class Me extends Resource<Data> {
 		return this.ctx.transport.request<models.MinecraftLinkCodeResponse>({
 			method: "POST",
 			path: `/v1/me/minecraft/link-code`,
-			body,
-		});
-	}
-
-	/** me.minecraft.complete_link */
-	async minecraftCompleteLink(
-		body: models.LinkCompletionRequest,
-	): Promise<models.LinkCompletionResponse> {
-		return this.ctx.transport.request<models.LinkCompletionResponse>({
-			method: "POST",
-			path: `/v1/me/minecraft/link/complete`,
 			body,
 		});
 	}
@@ -340,7 +329,7 @@ export class Me extends Resource<Data> {
 	): Promise<models.DismissResult> {
 		return this.ctx.transport.request<models.DismissResult>({
 			method: "DELETE",
-			path: `/v1/me/notifications/feed/${notificationId}`,
+			path: `/v1/me/notifications/feed/${encodeURIComponent(String(notificationId))}`,
 		});
 	}
 
@@ -350,7 +339,7 @@ export class Me extends Resource<Data> {
 	): Promise<models.Notification> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/me/notifications/feed/${notificationId}/read`,
+			path: `/v1/me/notifications/feed/${encodeURIComponent(String(notificationId))}/read`,
 		});
 		return data as models.Notification;
 	}
@@ -361,7 +350,7 @@ export class Me extends Resource<Data> {
 	): Promise<models.Notification> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/me/notifications/feed/${notificationId}/unread`,
+			path: `/v1/me/notifications/feed/${encodeURIComponent(String(notificationId))}/unread`,
 		});
 		return data as models.Notification;
 	}
@@ -379,7 +368,7 @@ export class Me extends Resource<Data> {
 	async oauthUnlink(provider: string): Promise<models.OAuthUnlinkResult> {
 		return this.ctx.transport.request<models.OAuthUnlinkResult>({
 			method: "DELETE",
-			path: `/v1/me/oauth/${provider}`,
+			path: `/v1/me/oauth/${encodeURIComponent(String(provider))}`,
 		});
 	}
 
@@ -389,7 +378,7 @@ export class Me extends Resource<Data> {
 	): Promise<models.OAuthLinkStartResponse> {
 		return this.ctx.transport.request<models.OAuthLinkStartResponse>({
 			method: "POST",
-			path: `/v1/me/oauth/${provider}/link/start`,
+			path: `/v1/me/oauth/${encodeURIComponent(String(provider))}/link/start`,
 		});
 	}
 
@@ -452,7 +441,7 @@ export class Me extends Resource<Data> {
 	async patTokensRevoke(tokenId: string): Promise<models.RevokePatTokenResult> {
 		return this.ctx.transport.request<models.RevokePatTokenResult>({
 			method: "DELETE",
-			path: `/v1/me/pat-tokens/${tokenId}`,
+			path: `/v1/me/pat-tokens/${encodeURIComponent(String(tokenId))}`,
 		});
 	}
 
@@ -528,10 +517,23 @@ export class Me extends Resource<Data> {
 	}
 
 	/** me.totp.confirm */
-	async totpConfirm(body: models.TotpCodeRequest): Promise<models.TotpStatus> {
-		return this.ctx.transport.request<models.TotpStatus>({
+	async totpConfirm(
+		body: models.TotpConfirmRequest,
+	): Promise<models.TotpStatusWithCodes> {
+		return this.ctx.transport.request<models.TotpStatusWithCodes>({
 			method: "POST",
 			path: `/v1/me/totp/actions/confirm`,
+			body,
+		});
+	}
+
+	/** me.totp.create_recovery_codes */
+	async totpCreateRecoveryCodes(
+		body: models.TotpCodeRequest,
+	): Promise<models.TotpStatusWithCodes> {
+		return this.ctx.transport.request<models.TotpStatusWithCodes>({
+			method: "POST",
+			path: `/v1/me/totp/actions/create-recovery-codes`,
 			body,
 		});
 	}
@@ -542,6 +544,14 @@ export class Me extends Resource<Data> {
 			method: "POST",
 			path: `/v1/me/totp/actions/disable`,
 			body,
+		});
+	}
+
+	/** me.totp.mark_recovery_codes_saved */
+	async totpMarkRecoveryCodesSaved(): Promise<models.TotpStatus> {
+		return this.ctx.transport.request<models.TotpStatus>({
+			method: "POST",
+			path: `/v1/me/totp/actions/mark-recovery-codes-saved`,
 		});
 	}
 

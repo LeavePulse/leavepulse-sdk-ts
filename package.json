@@ -1,6 +1,6 @@
 {
 	"name": "@leavepulse/sdk",
-	"version": "0.3.90",
+	"version": "0.3.91",
 	"description": "Generated resource SDK (@leavepulse/sdk).",
 	"type": "module",
 	"module": "index.ts",

@@ -28,11 +28,24 @@ export type {
 	MultipartBody,
 } from "./runtime/transport";
 export {
+	AuthenticatedTransport,
 	BearerTransport,
 	buildPath,
 	buildFormData,
+	isRetriable,
 	LeavePulseFile,
 } from "./runtime/transport";
+export {
+	StaticCredential,
+	RefreshingCredential,
+	OAuth2Credential,
+} from "./runtime/credentials";
+export type {
+	CredentialProvider,
+	TokenPair,
+	RefreshFn,
+	RefreshingCredentialInit,
+} from "./runtime/credentials";
 export { parseJson } from "./runtime/json";
 export {
 	LeavePulseError,
@@ -46,17 +59,31 @@ export {
 	RateLimited,
 	ServerError,
 	MalformedResponse,
+	StaleValidator,
 	parseProblem,
 	httpErrorFor,
 	fieldErrorsOf,
 } from "./runtime/errors";
 export type { ProblemDetails, FieldError } from "./runtime/errors";
-export { pollDeviceToken, DeviceFlowError } from "./runtime/device";
+export {
+	pollDeviceToken,
+	beginDeviceFlow,
+	DeviceFlowError,
+} from "./runtime/device";
 export type {
 	DevicePollStatus,
 	DeviceTokenResponse,
 	DevicePollOptions,
+	DeviceStartResponse,
+	BeginDeviceFlowOptions,
+	DeviceFlowHandle,
 } from "./runtime/device";
+export { buildAuthorizeUrl, exchangeCode } from "./runtime/oauth2";
+export type {
+	BuildAuthorizeUrlInit,
+	AuthorizeUrl,
+	ExchangeCodeInit,
+} from "./runtime/oauth2";
 export {
 	MemoryEtagStore,
 	LocalStorageEtagStore,
@@ -69,6 +96,12 @@ export type {
 	EtagEntry,
 	FetchCachedOptions,
 } from "./runtime/etag-store";
+export {
+	subscribeLive,
+	onLiveReconnect,
+	setEventSourceFactory,
+} from "./runtime/live";
+export type { LiveOptions } from "./runtime/live";
 export { CachePolicy } from "./runtime/cache-policy";
 export type {
 	PolicyConfig,
@@ -77,9 +110,11 @@ export type {
 	QueryEntry,
 	EnsureOptions,
 } from "./runtime/cache-policy";
-export { Page } from "./runtime/page";
+export { Page, pageDataFrom } from "./runtime/page";
+export type { PageData, PageFetcher } from "./runtime/page";
 export { IdentityMap } from "./runtime/cache";
 export type { Identified } from "./runtime/cache";
+export { Resource } from "./runtime/resource";
 export {
 	RealtimeTransport,
 	TopicSubscription,

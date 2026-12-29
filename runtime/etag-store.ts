@@ -7,7 +7,7 @@
 // store the new body on `200`. Two stores ship (in-memory, localStorage);
 // implement `EtagStore` for anything else (SQLite, IndexedDB, …).
 
-import { NotFound } from "./errors";
+import { NotFound, StaleValidator } from "./errors";
 import type {
 	ConditionalResult,
 	Transport,
@@ -39,16 +39,42 @@ export function defaultCacheKey(req: TransportRequest): string {
 	return `${channel} ${req.method} ${req.path}`;
 }
 
-/** In-process cache. Lives for the process; ideal for SSR and tests. */
+function detached<T>(value: T): T {
+	return typeof structuredClone === "function"
+		? structuredClone(value)
+		: (JSON.parse(JSON.stringify(value)) as T);
+}
+
+/**
+ * In-process cache. Lives for the process; ideal for SSR, tests and browser
+ * tabs. Every read and write copies the body, so a caller that edits the
+ * object it got back (a form bound to the response, a sort in place) never
+ * changes what the next `304` hands out. The least recently used entries are
+ * dropped past `limit`, so a long session with many distinct URLs stays
+ * bounded.
+ */
 export class MemoryEtagStore implements EtagStore {
 	private readonly map = new Map<string, EtagEntry>();
 
+	/** @param limit how many responses to keep before evicting the oldest. */
+	constructor(private readonly limit = 500) {}
+
 	get<T>(key: string): EtagEntry<T> | undefined {
-		return this.map.get(key) as EtagEntry<T> | undefined;
+		const entry = this.map.get(key);
+		if (entry === undefined) return undefined;
+		this.map.delete(key);
+		this.map.set(key, entry);
+		return { etag: entry.etag, body: detached(entry.body) as T };
 	}
 
 	set<T>(key: string, entry: EtagEntry<T>): void {
-		this.map.set(key, entry);
+		this.map.delete(key);
+		this.map.set(key, { etag: entry.etag, body: detached(entry.body) });
+		while (this.map.size > this.limit) {
+			const oldest = this.map.keys().next();
+			if (oldest.done) break;
+			this.map.delete(oldest.value);
+		}
 	}
 
 	delete(key: string): void {
@@ -204,11 +230,22 @@ export async function fetchCached<T>(
 			// Server confirmed the cached copy is current — return it.
 			if (cached) return cached.body;
 			// We held a validator but no body (e.g. the store instance differs
-			// between SSR and client hydration, or the entry was evicted). The
-			// `304` carries no body, so re-fetch unconditionally to recover the
-			// full payload instead of reporting a phantom miss (which would
-			// surface as a bogus 404 in fetchCachedOrThrow).
-			const fresh = await transport.conditional<T>(req);
+			// between SSR and client hydration, the entry was evicted, or the
+			// `304` came from a cache we do not own). The `304` carries no body,
+			// so re-fetch to recover the full payload instead of reporting a
+			// phantom miss (which would surface as a bogus 404 in
+			// fetchCachedOrThrow).
+			//
+			// `bypassCache` is what makes that re-fetch actually unconditional.
+			// Repeating the request as-is is not enough: the browser keeps its
+			// own validator for the same URL and answers `304` again, so the
+			// recovery path returned `null` and a present resource was reported
+			// as absent. Dropping `ifNoneMatch` only stops US from asking.
+			const fresh = await transport.conditional<T>({
+				...req,
+				ifNoneMatch: undefined,
+				bypassCache: true,
+			});
 			if (fresh.status === "modified") {
 				if (fresh.etag) {
 					await store.set<T>(key, { etag: fresh.etag, body: fresh.data });
@@ -219,7 +256,12 @@ export async function fetchCached<T>(
 				await store.delete(key);
 				return null;
 			}
-			return null;
+			// A `304` to a request that carried no validator and asked every
+			// cache to stand aside. Nothing can produce the body from here, and
+			// the cached entry is the thing that lied — drop it so the next call
+			// starts from a clean miss rather than repeating this forever.
+			await store.delete(key);
+			throw new StaleValidator(req);
 		}
 		case "modified":
 			if (result.etag) {

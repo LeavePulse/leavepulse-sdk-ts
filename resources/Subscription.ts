@@ -23,7 +23,7 @@ export class Subscription extends Resource<Data> {
 	async cancel(): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/billing/subscriptions/${this.id}/cancel`,
+			path: `/v1/billing/subscriptions/${encodeURIComponent(String(this.id))}/cancel`,
 		});
 		this.ctx.hydrate("Subscription", data);
 		return this;

@@ -21,7 +21,10 @@ export class User extends Resource<Data> {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/users/${this.id}/public-profile` },
+			{
+				method: "GET",
+				path: `/v1/users/${encodeURIComponent(String(this.id))}/public-profile`,
+			},
 		);
 		let hydrated = data as Record<string, unknown>;
 		const id = extractId(hydrated);
@@ -53,7 +56,7 @@ export class User extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/users/${this.id}/profile/activity`,
+				path: `/v1/users/${encodeURIComponent(String(this.id))}/profile/activity`,
 				query: { days: params?.days },
 			},
 		);
@@ -64,7 +67,10 @@ export class User extends Resource<Data> {
 		return fetchCachedOrThrow<models.ProfileGameplaySummary>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/users/${this.id}/profile/gameplay` },
+			{
+				method: "GET",
+				path: `/v1/users/${encodeURIComponent(String(this.id))}/profile/gameplay`,
+			},
 		);
 	}
 
@@ -73,7 +79,10 @@ export class User extends Resource<Data> {
 		return fetchCachedOrThrow<models.ProfileOwnershipSummary>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/users/${this.id}/profile/ownership` },
+			{
+				method: "GET",
+				path: `/v1/users/${encodeURIComponent(String(this.id))}/profile/ownership`,
+			},
 		);
 	}
 
@@ -84,7 +93,7 @@ export class User extends Resource<Data> {
 	): Promise<models.ReportUserResult> {
 		return this.ctx.transport.request<models.ReportUserResult>({
 			method: "POST",
-			path: `/v1/community/users/${userId}/report`,
+			path: `/v1/community/users/${encodeURIComponent(String(userId))}/report`,
 			body,
 		});
 	}

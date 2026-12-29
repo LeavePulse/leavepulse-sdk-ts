@@ -49,7 +49,7 @@ export class Application extends Resource<Data> {
 	): Promise<models.WhitelistApplication> {
 		return this.ctx.transport.request<models.WhitelistApplication>({
 			method: "POST",
-			path: `/v1/servers/${serverId}/whitelist/applications`,
+			path: `/v1/servers/${encodeURIComponent(String(serverId))}/whitelist/applications`,
 			body,
 		});
 	}
@@ -61,7 +61,7 @@ export class Application extends Resource<Data> {
 	): Promise<models.WhitelistApplication> {
 		return this.ctx.transport.request<models.WhitelistApplication>({
 			method: "PATCH",
-			path: `/v1/servers/${serverId}/whitelist/applications/${this.id}`,
+			path: `/v1/servers/${encodeURIComponent(String(serverId))}/whitelist/applications/${encodeURIComponent(String(this.id))}`,
 			body,
 		});
 	}
@@ -73,7 +73,7 @@ export class Application extends Resource<Data> {
 	): Promise<models.WhitelistApplication> {
 		return this.ctx.transport.request<models.WhitelistApplication>({
 			method: "POST",
-			path: `/v1/servers/${serverId}/whitelist/applications/${this.id}/approve`,
+			path: `/v1/servers/${encodeURIComponent(String(serverId))}/whitelist/applications/${encodeURIComponent(String(this.id))}/approve`,
 			body,
 		});
 	}
@@ -85,7 +85,7 @@ export class Application extends Resource<Data> {
 	): Promise<models.WhitelistApplication> {
 		return this.ctx.transport.request<models.WhitelistApplication>({
 			method: "POST",
-			path: `/v1/servers/${serverId}/whitelist/applications/${this.id}/deny`,
+			path: `/v1/servers/${encodeURIComponent(String(serverId))}/whitelist/applications/${encodeURIComponent(String(this.id))}/deny`,
 			body,
 		});
 	}
@@ -97,7 +97,7 @@ export class Application extends Resource<Data> {
 	): Promise<models.WhitelistApplication> {
 		return this.ctx.transport.request<models.WhitelistApplication>({
 			method: "PATCH",
-			path: `/v1/servers/${serverId}/whitelist/applications/${this.id}/resubmit`,
+			path: `/v1/servers/${encodeURIComponent(String(serverId))}/whitelist/applications/${encodeURIComponent(String(this.id))}/resubmit`,
 			body,
 		});
 	}

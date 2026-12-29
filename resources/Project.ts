@@ -30,7 +30,10 @@ export class Project extends Resource<Data> {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/projects/${this.id}` },
+			{
+				method: "GET",
+				path: `/v1/projects/${encodeURIComponent(String(this.id))}`,
+			},
 		);
 		let hydrated = data as Record<string, unknown>;
 		if (data && typeof data === "object") {
@@ -121,7 +124,7 @@ export class Project extends Resource<Data> {
 				this.ctx.etagStore,
 				{
 					method: "GET",
-					path: `/v1/community/projects/${this.id}/comments`,
+					path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/comments`,
 					query: {
 						page: page,
 						limit: perPage,
@@ -149,7 +152,7 @@ export class Project extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/community/projects/${this.id}/comments/liked`,
+				path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/comments/liked`,
 			},
 		);
 	}
@@ -163,7 +166,7 @@ export class Project extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/community/projects/${this.id}/comments/me`,
+				path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/comments/me`,
 				query: { target_locale: params?.targetLocale },
 			},
 		);
@@ -174,7 +177,10 @@ export class Project extends Resource<Data> {
 		return fetchCachedOrThrow<models.ProjectEngagement>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/community/projects/${this.id}/engagement` },
+			{
+				method: "GET",
+				path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/engagement`,
+			},
 		);
 	}
 
@@ -185,7 +191,7 @@ export class Project extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/community/projects/${this.id}/engagement/status`,
+				path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/engagement/status`,
 			},
 		);
 	}
@@ -197,7 +203,7 @@ export class Project extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/community/projects/${this.id}/votes`,
+				path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/votes`,
 				query: { limit: params?.limit },
 			},
 		);
@@ -208,7 +214,10 @@ export class Project extends Resource<Data> {
 		return fetchCachedOrThrow<models.WorkspaceDetail>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/me/projects/${this.id}` },
+			{
+				method: "GET",
+				path: `/v1/me/projects/${encodeURIComponent(String(this.id))}`,
+			},
 		);
 	}
 
@@ -221,7 +230,7 @@ export class Project extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/monitoring/projects/${this.id}/history`,
+				path: `/v1/monitoring/projects/${encodeURIComponent(String(this.id))}/history`,
 				query: { period: params?.period },
 			},
 		);
@@ -232,7 +241,10 @@ export class Project extends Resource<Data> {
 		return fetchCachedOrThrow<models.ProjectLiveStatus>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/monitoring/projects/${this.id}/live` },
+			{
+				method: "GET",
+				path: `/v1/monitoring/projects/${encodeURIComponent(String(this.id))}/live`,
+			},
 		);
 	}
 
@@ -242,7 +254,7 @@ export class Project extends Resource<Data> {
 	): Promise<Server> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/projects/${this.id}/servers`,
+			path: `/v1/projects/${encodeURIComponent(String(this.id))}/servers`,
 			body,
 		});
 		return this.ctx.hydrate("Server", data) as Server;
@@ -255,7 +267,7 @@ export class Project extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/projects/${this.id}/stats`,
+				path: `/v1/projects/${encodeURIComponent(String(this.id))}/stats`,
 				query: { period: params?.period },
 			},
 		);
@@ -270,7 +282,7 @@ export class Project extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/projects/${this.id}/team-sync/discord-targets`,
+				path: `/v1/projects/${encodeURIComponent(String(this.id))}/team-sync/discord-targets`,
 				query: { role_id: params?.roleId },
 			},
 		);
@@ -281,7 +293,10 @@ export class Project extends Resource<Data> {
 		return fetchCachedOrThrow<models.ProjectWhitelistConfigItem[]>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/projects/${this.id}/whitelist/config` },
+			{
+				method: "GET",
+				path: `/v1/projects/${encodeURIComponent(String(this.id))}/whitelist/config`,
+			},
 		);
 	}
 
@@ -290,7 +305,10 @@ export class Project extends Resource<Data> {
 		const data = await fetchCachedOrThrow<unknown>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/projects/${this.id}/whitelist/forms` },
+			{
+				method: "GET",
+				path: `/v1/projects/${encodeURIComponent(String(this.id))}/whitelist/forms`,
+			},
 		);
 		const items = Array.isArray(data)
 			? data
@@ -303,7 +321,10 @@ export class Project extends Resource<Data> {
 		const data = await fetchCachedOrThrow<unknown>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/projects/${this.id}/whitelist/policies` },
+			{
+				method: "GET",
+				path: `/v1/projects/${encodeURIComponent(String(this.id))}/whitelist/policies`,
+			},
 		);
 		const items = Array.isArray(data)
 			? data
@@ -318,7 +339,7 @@ export class Project extends Resource<Data> {
 	): Promise<Comment> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/community/projects/${this.id}/comments`,
+			path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/comments`,
 			body,
 			query: { target_locale: params?.targetLocale },
 		});
@@ -329,7 +350,7 @@ export class Project extends Resource<Data> {
 	async heart(): Promise<models.ProjectHeartResult> {
 		return this.ctx.transport.request<models.ProjectHeartResult>({
 			method: "POST",
-			path: `/v1/community/projects/${this.id}/heart`,
+			path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/heart`,
 		});
 	}
 
@@ -337,7 +358,7 @@ export class Project extends Resource<Data> {
 	async thumb(): Promise<models.ProjectThumbResult> {
 		return this.ctx.transport.request<models.ProjectThumbResult>({
 			method: "POST",
-			path: `/v1/community/projects/${this.id}/thumb`,
+			path: `/v1/community/projects/${encodeURIComponent(String(this.id))}/thumb`,
 		});
 	}
 
@@ -345,7 +366,7 @@ export class Project extends Resource<Data> {
 	async changeSlug(body: models.WorkspaceChangeSlugRequest): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/me/projects/${this.id}/actions/change-slug`,
+			path: `/v1/me/projects/${encodeURIComponent(String(this.id))}/actions/change-slug`,
 			body,
 		});
 		this.ctx.hydrate("Project", data, "workspace");
@@ -356,7 +377,7 @@ export class Project extends Resource<Data> {
 	async rename(body: models.WorkspaceRenameRequest): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/me/projects/${this.id}/actions/rename`,
+			path: `/v1/me/projects/${encodeURIComponent(String(this.id))}/actions/rename`,
 			body,
 		});
 		this.ctx.hydrate("Project", data, "workspace");
@@ -369,7 +390,7 @@ export class Project extends Resource<Data> {
 	): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/me/projects/${this.id}/actions/set-online-strategy`,
+			path: `/v1/me/projects/${encodeURIComponent(String(this.id))}/actions/set-online-strategy`,
 			body,
 		});
 		this.ctx.hydrate("Project", data, "workspace");
@@ -382,7 +403,7 @@ export class Project extends Resource<Data> {
 	): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/me/projects/${this.id}/actions/set-rollout-mode`,
+			path: `/v1/me/projects/${encodeURIComponent(String(this.id))}/actions/set-rollout-mode`,
 			body,
 		});
 		this.ctx.hydrate("Project", data, "workspace");
@@ -395,7 +416,7 @@ export class Project extends Resource<Data> {
 	): Promise<Binding> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/projects/${this.id}/whitelist/policies`,
+			path: `/v1/projects/${encodeURIComponent(String(this.id))}/whitelist/policies`,
 			body,
 		});
 		return this.ctx.hydrate("Binding", data) as Binding;
@@ -405,7 +426,7 @@ export class Project extends Resource<Data> {
 	async policiesDelete(policyId: Snowflake): Promise<this> {
 		await this.ctx.transport.request({
 			method: "DELETE",
-			path: `/v1/projects/${this.id}/whitelist/policies/${policyId}`,
+			path: `/v1/projects/${encodeURIComponent(String(this.id))}/whitelist/policies/${encodeURIComponent(String(policyId))}`,
 		});
 		return this;
 	}
@@ -417,7 +438,7 @@ export class Project extends Resource<Data> {
 	): Promise<Binding> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/projects/${this.id}/whitelist/policies/${policyId}`,
+			path: `/v1/projects/${encodeURIComponent(String(this.id))}/whitelist/policies/${encodeURIComponent(String(policyId))}`,
 			body,
 		});
 		return this.ctx.hydrate("Binding", data) as Binding;
@@ -430,7 +451,7 @@ export class Project extends Resource<Data> {
 	): Promise<models.WhitelistBindingTestResult> {
 		return this.ctx.transport.request<models.WhitelistBindingTestResult>({
 			method: "POST",
-			path: `/v1/projects/${this.id}/whitelist/policies/${policyId}/actions/test-notifications`,
+			path: `/v1/projects/${encodeURIComponent(String(this.id))}/whitelist/policies/${encodeURIComponent(String(policyId))}/actions/test-notifications`,
 			query: { audience: params?.audience },
 		});
 	}

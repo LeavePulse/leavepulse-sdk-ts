@@ -20,7 +20,10 @@ export class Order extends Resource<Data> {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/billing/orders/${this.id}` },
+			{
+				method: "GET",
+				path: `/v1/billing/orders/${encodeURIComponent(String(this.id))}`,
+			},
 		);
 		let hydrated = data as Record<string, unknown>;
 		const id = extractId(hydrated);
@@ -52,7 +55,7 @@ export class Order extends Resource<Data> {
 	async reconcile(): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/billing/orders/${this.id}/reconcile`,
+			path: `/v1/billing/orders/${encodeURIComponent(String(this.id))}/reconcile`,
 		});
 		this.ctx.hydrate("Order", data);
 		return this;
@@ -64,7 +67,7 @@ export class Order extends Resource<Data> {
 	): Promise<models.RefundRequest> {
 		return this.ctx.transport.request<models.RefundRequest>({
 			method: "POST",
-			path: `/v1/billing/orders/${this.id}/refund-request`,
+			path: `/v1/billing/orders/${encodeURIComponent(String(this.id))}/refund-request`,
 			body,
 		});
 	}

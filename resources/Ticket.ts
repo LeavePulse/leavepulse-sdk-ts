@@ -32,7 +32,10 @@ export class Ticket extends Resource<Data> {
 		return fetchCachedOrThrow<models.TicketMessageList>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/community/tickets/${this.id}/messages` },
+			{
+				method: "GET",
+				path: `/v1/community/tickets/${encodeURIComponent(String(this.id))}/messages`,
+			},
 		);
 	}
 
@@ -40,7 +43,7 @@ export class Ticket extends Resource<Data> {
 	async setStatus(body: models.TicketStatusUpdateRequest): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/community/tickets/${this.id}`,
+			path: `/v1/community/tickets/${encodeURIComponent(String(this.id))}`,
 			body,
 		});
 		this.ctx.hydrate("Ticket", data);
@@ -53,7 +56,7 @@ export class Ticket extends Resource<Data> {
 	): Promise<models.TicketMessage> {
 		return this.ctx.transport.request<models.TicketMessage>({
 			method: "POST",
-			path: `/v1/community/tickets/${this.id}/messages`,
+			path: `/v1/community/tickets/${encodeURIComponent(String(this.id))}/messages`,
 			body,
 		});
 	}

@@ -1,6 +1,6 @@
 // Generated from the LeavePulse contract. Do not edit.
 import type { ClientContext } from "./client";
-import { fetchCachedOrThrow } from "./runtime/etag-store";
+import { fetchCachedOrThrow, fetchCached } from "./runtime/etag-store";
 import { Page, type PageData, pageDataFrom } from "./runtime/page";
 import type * as models from "./models";
 import type { Snowflake } from "./runtime/snowflake";
@@ -102,7 +102,7 @@ export class AuthOauthNs {
 			| models.MinecraftAccountLinkResponse
 		>({
 			method: "POST",
-			path: `/auth/oauth/${provider}/callback`,
+			path: `/auth/oauth/${encodeURIComponent(String(provider))}/callback`,
 			body,
 			channel: "auth",
 		});
@@ -118,7 +118,7 @@ export class AuthOauthNs {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/auth/oauth/${provider}/start`,
+				path: `/auth/oauth/${encodeURIComponent(String(provider))}/start`,
 				query: { audience: params?.audience },
 				channel: "auth",
 			},
@@ -131,26 +131,26 @@ export class AuthOauth2Ns {
 	constructor(private readonly ctx: ClientContext) {}
 
 	/** auth.oauth2.authorize */
-	async authorize(params?: {
-		responseType?: string;
-		clientId?: string;
-		codeChallenge?: string;
+	async authorize(params: {
+		responseType: string;
+		clientId: string;
+		codeChallenge: string;
 		redirectUri?: string;
 		scope?: string;
 		state?: string;
 		codeChallengeMethod?: string;
-	}): Promise<unknown> {
-		return fetchCachedOrThrow<unknown>(this.ctx.transport, this.ctx.etagStore, {
+	}): Promise<void> {
+		return fetchCachedOrThrow<void>(this.ctx.transport, this.ctx.etagStore, {
 			method: "GET",
 			path: `/auth/oauth/authorize`,
 			query: {
-				response_type: params?.responseType,
-				client_id: params?.clientId,
-				code_challenge: params?.codeChallenge,
-				redirect_uri: params?.redirectUri,
-				scope: params?.scope,
-				state: params?.state,
-				code_challenge_method: params?.codeChallengeMethod,
+				response_type: params.responseType,
+				client_id: params.clientId,
+				code_challenge: params.codeChallenge,
+				redirect_uri: params.redirectUri,
+				scope: params.scope,
+				state: params.state,
+				code_challenge_method: params.codeChallengeMethod,
 			},
 			channel: "auth",
 		});
@@ -192,7 +192,7 @@ export class AuthTokensNs {
 	async revoke(tokenId: number): Promise<models.StatusResponse> {
 		return this.ctx.transport.request<models.StatusResponse>({
 			method: "DELETE",
-			path: `/auth/pat-tokens/${tokenId}`,
+			path: `/auth/pat-tokens/${encodeURIComponent(String(tokenId))}`,
 			channel: "auth",
 		});
 	}
@@ -531,7 +531,10 @@ export class BuildsNs {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/builds/preview/${shareToken}` },
+			{
+				method: "GET",
+				path: `/v1/builds/preview/${encodeURIComponent(String(shareToken))}`,
+			},
 		);
 		return this.ctx.hydrate("Build", data) as Build;
 	}
@@ -634,7 +637,7 @@ export class CatalogPresetsNs {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/catalog/presets/${code}/quote`,
+				path: `/v1/catalog/presets/${encodeURIComponent(String(code))}/quote`,
 				query: { location_code: params?.locationCode },
 			},
 		);
@@ -674,7 +677,10 @@ export class CatalogProductsNs {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/catalog/products/${code}` },
+			{
+				method: "GET",
+				path: `/v1/catalog/products/${encodeURIComponent(String(code))}`,
+			},
 		);
 		return data as models.CatalogProduct;
 	}
@@ -684,7 +690,10 @@ export class CatalogProductsNs {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/catalog/products/${code}/configurator` },
+			{
+				method: "GET",
+				path: `/v1/catalog/products/${encodeURIComponent(String(code))}/configurator`,
+			},
 		);
 		return data as models.Configurator;
 	}
@@ -722,14 +731,14 @@ export class DiscordLinkNs {
 	}
 
 	/** discord.link.session */
-	async session(params?: { state?: string }): Promise<models.LinkSession> {
+	async session(params: { state: string }): Promise<models.LinkSession> {
 		return fetchCachedOrThrow<models.LinkSession>(
 			this.ctx.transport,
 			this.ctx.etagStore,
 			{
 				method: "GET",
 				path: `/v1/discord/link/session`,
-				query: { state: params?.state },
+				query: { state: params.state },
 			},
 		);
 	}
@@ -866,7 +875,10 @@ export class ProjectsNs {
 		return fetchCachedOrThrow<models.BridgeSettings>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/discord/servers/${serverId}/bridge` },
+			{
+				method: "GET",
+				path: `/v1/discord/servers/${encodeURIComponent(String(serverId))}/bridge`,
+			},
 		);
 	}
 
@@ -877,7 +889,7 @@ export class ProjectsNs {
 	): Promise<models.BridgeSettings> {
 		return this.ctx.transport.request<models.BridgeSettings>({
 			method: "PATCH",
-			path: `/v1/discord/servers/${serverId}/bridge`,
+			path: `/v1/discord/servers/${encodeURIComponent(String(serverId))}/bridge`,
 			body,
 		});
 	}
@@ -889,7 +901,7 @@ export class ProjectsNs {
 	): Promise<models.ImportPull> {
 		return this.ctx.transport.request<models.ImportPull>({
 			method: "POST",
-			path: `/v1/discord/servers/${serverId}/import-pull`,
+			path: `/v1/discord/servers/${encodeURIComponent(String(serverId))}/import-pull`,
 			body,
 		});
 	}
@@ -899,7 +911,10 @@ export class ProjectsNs {
 		return fetchCachedOrThrow<models.RoleCatalog>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/discord/servers/${serverId}/roles-catalog` },
+			{
+				method: "GET",
+				path: `/v1/discord/servers/${encodeURIComponent(String(serverId))}/roles-catalog`,
+			},
 		);
 	}
 
@@ -926,7 +941,10 @@ export class ProjectsNs {
 		return fetchCachedOrThrow<models.WorkspaceResolveResponse>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/me/projects/resolve/${projectRef}` },
+			{
+				method: "GET",
+				path: `/v1/me/projects/resolve/${encodeURIComponent(String(projectRef))}`,
+			},
 		);
 	}
 
@@ -983,7 +1001,10 @@ export class ProjectsNs {
 		return fetchCachedOrThrow<models.ProjectResolveResponse>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/projects/resolve/${projectRef}` },
+			{
+				method: "GET",
+				path: `/v1/projects/resolve/${encodeURIComponent(String(projectRef))}`,
+			},
 		);
 	}
 }
@@ -1013,7 +1034,10 @@ export class ServersNs {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/resolve/${serverRef}` },
+			{
+				method: "GET",
+				path: `/v1/servers/resolve/${encodeURIComponent(String(serverRef))}`,
+			},
 		);
 		return this.ctx.hydrate("Server", data) as Server;
 	}
@@ -1158,7 +1182,7 @@ export class UpdatesNs {
 	): Promise<models.UpdateManifest> {
 		return this.ctx.transport.request<models.UpdateManifest>({
 			method: "PUT",
-			path: `/v1/launcher/updates/manifests/${channel}/${platform}`,
+			path: `/v1/launcher/updates/manifests/${encodeURIComponent(String(channel))}/${encodeURIComponent(String(platform))}`,
 			body,
 		});
 	}
@@ -1170,7 +1194,7 @@ export class UpdatesNs {
 	): Promise<models.DeleteAck> {
 		return this.ctx.transport.request<models.DeleteAck>({
 			method: "POST",
-			path: `/v1/launcher/updates/manifests/${channel}/${platform}/delete`,
+			path: `/v1/launcher/updates/manifests/${encodeURIComponent(String(channel))}/${encodeURIComponent(String(platform))}/delete`,
 		});
 	}
 
@@ -1225,7 +1249,10 @@ export class UsersNs {
 		return fetchCachedOrThrow<models.UserEngagement>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/community/users/${userId}/engagement` },
+			{
+				method: "GET",
+				path: `/v1/community/users/${encodeURIComponent(String(userId))}/engagement`,
+			},
 		);
 	}
 
@@ -1239,7 +1266,7 @@ export class UsersNs {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/community/users/${userId}/recent-activity`,
+				path: `/v1/community/users/${encodeURIComponent(String(userId))}/recent-activity`,
 				query: { limit: params?.limit },
 			},
 		);
@@ -1310,7 +1337,10 @@ export class VerificationNs {
 		return fetchCachedOrThrow<models.PluginVerification>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/verification/plugin/${serverId}` },
+			{
+				method: "GET",
+				path: `/v1/servers/verification/plugin/${encodeURIComponent(String(serverId))}`,
+			},
 		);
 	}
 }

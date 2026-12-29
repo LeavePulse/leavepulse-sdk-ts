@@ -72,8 +72,15 @@ export interface TransportRequest {
 	path: string;
 	/** Backend channel; defaults to `platform` when omitted. */
 	channel?: Channel;
-	/** Query parameters; undefined values are dropped. */
-	query?: Record<string, string | number | boolean | undefined>;
+	/** Query parameters; undefined values are dropped, an array repeats its key. */
+	query?: Record<
+		string,
+		| string
+		| number
+		| boolean
+		| readonly (string | number | boolean)[]
+		| undefined
+	>;
 	/** JSON request body. */
 	body?: unknown;
 	/** Multipart upload body; mutually exclusive with `body`. */
@@ -97,6 +104,23 @@ export interface TransportRequest {
 	 * `requestWithIfMatch()`.
 	 */
 	ifMatch?: string;
+	/**
+	 * Ask for the body itself, bypassing every cache on the way — including any
+	 * the transport does not own.
+	 *
+	 * `fetchCached` needs exactly one request that CANNOT come back `304`: when
+	 * the store holds a validator but no body, a second conditional request is
+	 * the only way to recover the payload, and it recovers nothing if something
+	 * downstream still answers from a copy of its own. A browser's HTTP cache
+	 * does precisely that (its own validator, its own `304`), which turns a
+	 * present resource into `null` and, through `fetchCachedOrThrow`, into a
+	 * `404` for a resource that is right there.
+	 *
+	 * Declared on the request rather than arranged by convention between
+	 * `fetchCached` and each transport, so a transport that ignores it is a type
+	 * that fails to satisfy the contract rather than a cache miss nobody sees.
+	 */
+	bypassCache?: boolean;
 }
 
 /**
@@ -149,15 +173,20 @@ export function buildPath(req: TransportRequest): string {
 	if (!req.query) return req.path;
 	const params = new URLSearchParams();
 	for (const [key, value] of Object.entries(req.query)) {
-		if (value !== undefined) params.set(key, String(value));
+		if (value === undefined) continue;
+		if (Array.isArray(value)) {
+			for (const item of value) params.append(key, String(item));
+		} else {
+			params.set(key, String(value));
+		}
 	}
 	const qs = params.toString();
 	return qs ? `${req.path}?${qs}` : req.path;
 }
 
-/** Tuning for a transport's automatic retry behaviour. */
+/** Tuning for a transport's automatic retry behaviour (see {@link isRetriable}). */
 export interface RetryOptions {
-	/** Max automatic retries on 429 / 5xx (default 2). Set 0 to disable. */
+	/** Max automatic retries on a retriable failure (default 2). Set 0 to disable. */
 	maxRetries?: number;
 	/** Base backoff in ms for 5xx exponential backoff (default 250). */
 	backoffBaseMs?: number;
@@ -170,6 +199,37 @@ const DEFAULT_RETRY: Required<RetryOptions> = {
 	backoffBaseMs: 250,
 	backoffMaxMs: 10_000,
 };
+
+/**
+ * Methods whose repeat has the same effect as one call (RFC 9110 §9.2.2).
+ * `HEAD`/`OPTIONS` are listed for completeness although the SDK never emits
+ * them.
+ */
+const IDEMPOTENT_METHODS: ReadonlySet<string> = new Set([
+	"GET",
+	"HEAD",
+	"OPTIONS",
+	"PUT",
+	"DELETE",
+]);
+
+/**
+ * Whether a failed attempt may be sent again automatically. The one place this
+ * is decided.
+ *
+ * - `429` is retriable for every method: the server refused before acting.
+ * - `5xx` is retriable only for an idempotent method. A 5xx says the outcome
+ *   is unknown, not that nothing happened: the server (or a proxy in front of
+ *   it) may have acted before failing, so repeating a `POST`/`PATCH` can repeat
+ *   the action (one deploy call became three deployments). Those surface the
+ *   `ServerError` at once and the caller decides.
+ */
+export function isRetriable(method: string, error: unknown): boolean {
+	if (error instanceof RateLimited) return true;
+	if (error instanceof ServerError)
+		return IDEMPOTENT_METHODS.has(method.toUpperCase());
+	return false;
+}
 
 const sleep = (ms: number): Promise<void> =>
 	new Promise((resolve) => setTimeout(resolve, ms));
@@ -213,10 +273,12 @@ function buildBody(req: TransportRequest): {
  * bearer; on a `401`, if `provider.refresh` exists it refreshes **once** and
  * retries the request **once** — covering device-flow / OAuth2 / launcher
  * tokens that rotate. Uses the global `fetch`; pass `fetchImpl` to override
- * (Node, tests). Automatically retries 429 (honouring `Retry-After`) and 5xx
- * (exponential backoff) up to `retry.maxRetries`, then raises a typed
- * `HTTPException`. `BrowserTransport` (cookie) stays separate — the browser
- * owns that session.
+ * (Node, tests). Automatically retries up to `retry.maxRetries`, then raises a
+ * typed `HTTPException`: a 429 for any method (honouring `Retry-After`), a 5xx
+ * (exponential backoff) only for an idempotent method. A failed `POST`/`PATCH`
+ * is never resent, because its outcome is unknown and a retry can repeat the
+ * action (see {@link isRetriable}). `BrowserTransport` (cookie) stays
+ * separate — the browser owns that session.
  */
 export class AuthenticatedTransport implements Transport {
 	protected readonly retry: Required<RetryOptions>;
@@ -227,7 +289,7 @@ export class AuthenticatedTransport implements Transport {
 	 * @param fetchImpl   `fetch` override (Node, tests).
 	 * @param authBaseUrl optional auth-service base URL for the `auth` channel;
 	 *                    defaults to `baseUrl` when the auth core is co-hosted.
-	 * @param retry       automatic-retry tuning (429 / 5xx).
+	 * @param retry       automatic-retry tuning (see {@link isRetriable}).
 	 */
 	constructor(
 		private readonly baseUrl: string,
@@ -284,6 +346,10 @@ export class AuthenticatedTransport implements Transport {
 					: {}),
 			},
 			body,
+			// `no-store` rather than `no-cache`: `no-cache` still revalidates
+			// through whatever copy the runtime holds, which can answer `304` —
+			// the one outcome the caller asking for this cannot use.
+			...(req.bypassCache ? { cache: "no-store" as RequestCache } : {}),
 		});
 	}
 
@@ -329,10 +395,8 @@ export class AuthenticatedTransport implements Transport {
 				continue;
 			}
 
-			// Retry on rate-limit / transient server errors while budget remains.
-			const retriable =
-				error instanceof RateLimited || error instanceof ServerError;
-			if (retriable && attempt < this.retry.maxRetries) {
+			// Retry while budget remains, and only what is safe to resend.
+			if (isRetriable(req.method, error) && attempt < this.retry.maxRetries) {
 				const waitMs =
 					error instanceof RateLimited && error.retryAfter !== undefined
 						? error.retryAfter * 1000

@@ -22,7 +22,10 @@ export class Build extends Resource<Data> {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/builds/${this.id}` },
+			{
+				method: "GET",
+				path: `/v1/builds/${encodeURIComponent(String(this.id))}`,
+			},
 		);
 		let hydrated = data as Record<string, unknown>;
 		const id = extractId(hydrated);
@@ -88,7 +91,10 @@ export class Build extends Resource<Data> {
 		return fetchCachedOrThrow<models.CollaboratorList>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/builds/${this.id}/collaborators` },
+			{
+				method: "GET",
+				path: `/v1/builds/${encodeURIComponent(String(this.id))}/collaborators`,
+			},
 		);
 	}
 
@@ -97,7 +103,10 @@ export class Build extends Resource<Data> {
 		return fetchCachedOrThrow<models.ConfigBlobRef>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/builds/${this.id}/config` },
+			{
+				method: "GET",
+				path: `/v1/builds/${encodeURIComponent(String(this.id))}/config`,
+			},
 		);
 	}
 
@@ -105,7 +114,7 @@ export class Build extends Resource<Data> {
 	async delete(): Promise<models.DeleteBuildResult> {
 		return this.ctx.transport.request<models.DeleteBuildResult>({
 			method: "DELETE",
-			path: `/v1/builds/${this.id}`,
+			path: `/v1/builds/${encodeURIComponent(String(this.id))}`,
 		});
 	}
 
@@ -116,12 +125,16 @@ export class Build extends Resource<Data> {
 	): Promise<this> {
 		const data = await (this.ctx.transport.requestWithIfMatch
 			? this.ctx.transport.requestWithIfMatch(
-					{ method: "PATCH", path: `/v1/builds/${this.id}`, body },
+					{
+						method: "PATCH",
+						path: `/v1/builds/${encodeURIComponent(String(this.id))}`,
+						body,
+					},
 					ifMatch === undefined ? undefined : String(ifMatch),
 				)
 			: this.ctx.transport.request({
 					method: "PATCH",
-					path: `/v1/builds/${this.id}`,
+					path: `/v1/builds/${encodeURIComponent(String(this.id))}`,
 					body,
 					ifMatch: ifMatch === undefined ? undefined : String(ifMatch),
 				}));
@@ -135,7 +148,7 @@ export class Build extends Resource<Data> {
 	): Promise<models.Collaborator> {
 		return this.ctx.transport.request<models.Collaborator>({
 			method: "POST",
-			path: `/v1/builds/${this.id}/collaborators`,
+			path: `/v1/builds/${encodeURIComponent(String(this.id))}/collaborators`,
 			body,
 		});
 	}
@@ -146,7 +159,7 @@ export class Build extends Resource<Data> {
 	): Promise<models.DeleteBuildResult> {
 		return this.ctx.transport.request<models.DeleteBuildResult>({
 			method: "DELETE",
-			path: `/v1/builds/${this.id}/collaborators/${userId}`,
+			path: `/v1/builds/${encodeURIComponent(String(this.id))}/collaborators/${encodeURIComponent(String(userId))}`,
 		});
 	}
 
@@ -154,7 +167,7 @@ export class Build extends Resource<Data> {
 	async configConfirm(body: models.ConfigBlobConfirmRequest): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "POST",
-			path: `/v1/builds/${this.id}/config/confirm`,
+			path: `/v1/builds/${encodeURIComponent(String(this.id))}/config/confirm`,
 			body,
 		});
 		this.ctx.hydrate("Build", data);
@@ -167,7 +180,7 @@ export class Build extends Resource<Data> {
 	): Promise<models.ConfigBlobUpload> {
 		return this.ctx.transport.request<models.ConfigBlobUpload>({
 			method: "POST",
-			path: `/v1/builds/${this.id}/config/upload`,
+			path: `/v1/builds/${encodeURIComponent(String(this.id))}/config/upload`,
 			body,
 		});
 	}
@@ -176,7 +189,7 @@ export class Build extends Resource<Data> {
 	async unshare(): Promise<models.DeleteBuildResult> {
 		return this.ctx.transport.request<models.DeleteBuildResult>({
 			method: "DELETE",
-			path: `/v1/builds/${this.id}/share`,
+			path: `/v1/builds/${encodeURIComponent(String(this.id))}/share`,
 		});
 	}
 
@@ -184,7 +197,7 @@ export class Build extends Resource<Data> {
 	async share(): Promise<models.ShareLink> {
 		return this.ctx.transport.request<models.ShareLink>({
 			method: "POST",
-			path: `/v1/builds/${this.id}/share`,
+			path: `/v1/builds/${encodeURIComponent(String(this.id))}/share`,
 		});
 	}
 

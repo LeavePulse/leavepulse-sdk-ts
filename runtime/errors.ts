@@ -97,6 +97,24 @@ export class MalformedResponse extends LeavePulseError {
 	}
 }
 
+/** A `304` answered a request that carried no validator and asked every cache
+ * to stand aside — so there is no body to be had and no copy to fall back on.
+ *
+ * Its own type rather than a `null` return, because the two outcomes it used to
+ * share a shape with mean opposite things: `not_found` is a resource that is
+ * genuinely absent, and reporting this as that turned a graph the server had
+ * just served into "control-service did not answer" on the operator's screen.
+ * A resource that exists and could not be read is a fault in the path to it,
+ * and it has to be sayable. */
+export class StaleValidator extends LeavePulseError {
+	constructor(readonly request: unknown) {
+		super(
+			"a cache answered 304 to an unconditional request, so no body could " +
+				"be recovered; the cached validator has been dropped",
+		);
+	}
+}
+
 /** Any non-2xx HTTP response. Subclasses narrow by status. */
 export class HTTPException extends LeavePulseError {
 	readonly status: number;

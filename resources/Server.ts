@@ -32,7 +32,10 @@ export class Server extends Resource<Data> {
 		const data = await fetchCachedOrThrow(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}`,
+			},
 		);
 		let hydrated = data as Record<string, unknown>;
 		const id = extractId(hydrated);
@@ -174,7 +177,7 @@ export class Server extends Resource<Data> {
 				this.ctx.etagStore,
 				{
 					method: "GET",
-					path: `/v1/community/tickets/server/${this.id}`,
+					path: `/v1/community/tickets/server/${encodeURIComponent(String(this.id))}`,
 					query: { page: page, limit: perPage, status: params?.status },
 				},
 			);
@@ -203,7 +206,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/monitoring/servers/${this.id}/player-stats`,
+				path: `/v1/monitoring/servers/${encodeURIComponent(String(this.id))}/player-stats`,
 				query: {
 					user_id: params?.userId,
 					minecraft_uuid: params?.minecraftUuid,
@@ -219,7 +222,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerBot>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/bot` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/bot`,
+			},
 		);
 	}
 
@@ -236,7 +242,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/events`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/events`,
 				query: {
 					period: params?.period,
 					limit: params?.limit,
@@ -257,7 +263,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/history`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/history`,
 				query: { period: params?.period },
 			},
 		);
@@ -268,7 +274,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerHostRiskEvidence>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/host-risk/evidence` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/host-risk/evidence`,
+			},
 		);
 	}
 
@@ -277,7 +286,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.IconHistory>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/icons/history` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/icons/history`,
+			},
 		);
 	}
 
@@ -286,7 +298,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.VotingLinks>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/integrations/voting` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/integrations/voting`,
+			},
 		);
 	}
 
@@ -295,7 +310,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerLaunchManifest>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/launch-manifest` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/launch-manifest`,
+			},
 		);
 	}
 
@@ -304,7 +322,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.LiveStatus>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/live` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/live`,
+			},
 		);
 	}
 
@@ -313,7 +334,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerMaintenance>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/maintenance` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/maintenance`,
+			},
 		);
 	}
 
@@ -322,7 +346,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerOwnership>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/ownership` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/ownership`,
+			},
 		);
 	}
 
@@ -331,7 +358,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerRoot>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/root` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/root`,
+			},
 		);
 	}
 
@@ -340,7 +370,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.DiscordLink>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/social/discord` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/social/discord`,
+			},
 		);
 	}
 
@@ -349,7 +382,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.SocialLinks>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/social/links` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/social/links`,
+			},
 		);
 	}
 
@@ -360,7 +396,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/stats`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/stats`,
 				query: { period: params?.period },
 			},
 		);
@@ -371,7 +407,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerSubservers>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/subservers` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/subservers`,
+			},
 		);
 	}
 
@@ -380,7 +419,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerTeamPublic>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/team` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/team`,
+			},
 		);
 	}
 
@@ -393,7 +435,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/team-sync/minecraft-targets`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/team-sync/minecraft-targets`,
 				query: { role_id: params?.roleId },
 			},
 		);
@@ -404,7 +446,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerTeamManage>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/team/manage` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/team/manage`,
+			},
 		);
 	}
 
@@ -418,7 +463,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/telemetry`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/telemetry`,
 				query: { period: params?.period, source: params?.source },
 			},
 		);
@@ -429,7 +474,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.ServerTranslations>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/translations` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/translations`,
+			},
 		);
 	}
 
@@ -443,7 +491,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/whitelist`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist`,
 				query: { binding_id: params?.bindingId, locale: params?.locale },
 			},
 		);
@@ -460,7 +508,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/whitelist/applications`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/applications`,
 				query: {
 					status: params?.status,
 					page: params?.page,
@@ -475,7 +523,10 @@ export class Server extends Resource<Data> {
 		return fetchCachedOrThrow<models.WhitelistConfig>(
 			this.ctx.transport,
 			this.ctx.etagStore,
-			{ method: "GET", path: `/v1/servers/${this.id}/whitelist/config` },
+			{
+				method: "GET",
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/config`,
+			},
 		);
 	}
 
@@ -489,7 +540,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/whitelist/direct`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/direct`,
 				query: { page: params?.page, per_page: params?.perPage },
 			},
 		);
@@ -506,7 +557,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/whitelist/imports`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/imports`,
 				query: {
 					status: params?.status,
 					page: params?.page,
@@ -523,7 +574,7 @@ export class Server extends Resource<Data> {
 			this.ctx.etagStore,
 			{
 				method: "GET",
-				path: `/v1/servers/${this.id}/whitelist/imports/${jobId}`,
+				path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/imports/${encodeURIComponent(String(jobId))}`,
 			},
 		);
 	}
@@ -534,7 +585,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/change-address`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/change-address`,
 			body,
 		});
 	}
@@ -545,7 +596,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/change-slug`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/change-slug`,
 			body,
 		});
 	}
@@ -554,7 +605,7 @@ export class Server extends Resource<Data> {
 	async forcePing(): Promise<models.ForcePingResult> {
 		return this.ctx.transport.request<models.ForcePingResult>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/force-ping`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/force-ping`,
 		});
 	}
 
@@ -562,7 +613,7 @@ export class Server extends Resource<Data> {
 	async rename(body: models.ServerRenameRequest): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/rename`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/rename`,
 			body,
 		});
 	}
@@ -573,7 +624,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-bedrock-port`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-bedrock-port`,
 			body,
 		});
 	}
@@ -584,7 +635,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-description`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-description`,
 			body,
 		});
 	}
@@ -595,7 +646,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-parent`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-parent`,
 			body,
 		});
 	}
@@ -606,7 +657,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-ping-port`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-ping-port`,
 			body,
 		});
 	}
@@ -617,7 +668,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-regions`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-regions`,
 			body,
 		});
 	}
@@ -626,7 +677,7 @@ export class Server extends Resource<Data> {
 	async setRole(body: models.ServerSetRoleRequest): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-role`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-role`,
 			body,
 		});
 	}
@@ -637,7 +688,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-show-description`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-show-description`,
 			body,
 		});
 	}
@@ -648,7 +699,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-show-in-public`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-show-in-public`,
 			body,
 		});
 	}
@@ -659,7 +710,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-team-enabled`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-team-enabled`,
 			body,
 		});
 	}
@@ -670,7 +721,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerCard> {
 		return this.ctx.transport.request<models.ServerCard>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/actions/set-version-override`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/actions/set-version-override`,
 			body,
 		});
 	}
@@ -681,7 +732,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerBot> {
 		return this.ctx.transport.request<models.ServerBot>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/bot`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/bot`,
 			body,
 		});
 	}
@@ -692,7 +743,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.GatewayToken> {
 		return this.ctx.transport.request<models.GatewayToken>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/gateway-token`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/gateway-token`,
 			body,
 		});
 	}
@@ -704,7 +755,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerMediaSummary> {
 		return this.ctx.transport.request<models.ServerMediaSummary>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/icon`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/icon`,
 			multipart: { fileField: "file", file, fields: { sync: sync } },
 		});
 	}
@@ -715,7 +766,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerMediaSummary> {
 		return this.ctx.transport.request<models.ServerMediaSummary>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/icon/select`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/icon/select`,
 			body,
 		});
 	}
@@ -726,7 +777,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.VotingLinks> {
 		return this.ctx.transport.request<models.VotingLinks>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/integrations/voting`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/integrations/voting`,
 			body,
 		});
 	}
@@ -737,7 +788,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerMaintenance> {
 		return this.ctx.transport.request<models.ServerMaintenance>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/maintenance`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/maintenance`,
 			body,
 		});
 	}
@@ -748,7 +799,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerMotdSummary> {
 		return this.ctx.transport.request<models.ServerMotdSummary>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/motd`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/motd`,
 			body,
 		});
 	}
@@ -757,7 +808,7 @@ export class Server extends Resource<Data> {
 	async discordUnlink(): Promise<models.DiscordLink> {
 		return this.ctx.transport.request<models.DiscordLink>({
 			method: "DELETE",
-			path: `/v1/servers/${this.id}/social/discord`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/social/discord`,
 		});
 	}
 
@@ -767,7 +818,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.DiscordLink> {
 		return this.ctx.transport.request<models.DiscordLink>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/social/discord`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/social/discord`,
 			body,
 		});
 	}
@@ -778,7 +829,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.DiscordLink> {
 		return this.ctx.transport.request<models.DiscordLink>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/social/discord/verify`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/social/discord/verify`,
 			body,
 		});
 	}
@@ -789,7 +840,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.SocialLinks> {
 		return this.ctx.transport.request<models.SocialLinks>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/social/links`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/social/links`,
 			body,
 		});
 	}
@@ -800,7 +851,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.SocialLinkVerification> {
 		return this.ctx.transport.request<models.SocialLinkVerification>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/social/verify`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/social/verify`,
 			body,
 		});
 	}
@@ -809,7 +860,7 @@ export class Server extends Resource<Data> {
 	async subserversIssueLinkCode(): Promise<models.PluginVerification> {
 		return this.ctx.transport.request<models.PluginVerification>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/subservers/auto-link-code`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/subservers/auto-link-code`,
 		});
 	}
 
@@ -819,7 +870,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.TeamMemberItem> {
 		return this.ctx.transport.request<models.TeamMemberItem>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/team/members`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/team/members`,
 			body,
 		});
 	}
@@ -830,7 +881,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.TeamMemberDeleteResponse> {
 		return this.ctx.transport.request<models.TeamMemberDeleteResponse>({
 			method: "DELETE",
-			path: `/v1/servers/${this.id}/team/members/${memberId}`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/team/members/${encodeURIComponent(String(memberId))}`,
 		});
 	}
 
@@ -841,7 +892,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.TeamMemberItem> {
 		return this.ctx.transport.request<models.TeamMemberItem>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/team/members/${memberId}`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/team/members/${encodeURIComponent(String(memberId))}`,
 			body,
 		});
 	}
@@ -852,7 +903,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.TeamRoleItem> {
 		return this.ctx.transport.request<models.TeamRoleItem>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/team/roles`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/team/roles`,
 			body,
 		});
 	}
@@ -861,7 +912,7 @@ export class Server extends Resource<Data> {
 	async rolesDelete(roleId: Snowflake): Promise<models.TeamRoleDeleteResponse> {
 		return this.ctx.transport.request<models.TeamRoleDeleteResponse>({
 			method: "DELETE",
-			path: `/v1/servers/${this.id}/team/roles/${roleId}`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/team/roles/${encodeURIComponent(String(roleId))}`,
 		});
 	}
 
@@ -872,7 +923,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.TeamRoleItem> {
 		return this.ctx.transport.request<models.TeamRoleItem>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/team/roles/${roleId}`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/team/roles/${encodeURIComponent(String(roleId))}`,
 			body,
 		});
 	}
@@ -881,7 +932,7 @@ export class Server extends Resource<Data> {
 	async translationsDelete(field: string, locale: string): Promise<this> {
 		await this.ctx.transport.request({
 			method: "DELETE",
-			path: `/v1/servers/${this.id}/translations/${field}/${locale}`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/translations/${encodeURIComponent(String(field))}/${encodeURIComponent(String(locale))}`,
 		});
 		return this;
 	}
@@ -894,7 +945,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.ServerTranslation> {
 		return this.ctx.transport.request<models.ServerTranslation>({
 			method: "PATCH",
-			path: `/v1/servers/${this.id}/translations/${field}/${locale}`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/translations/${encodeURIComponent(String(field))}/${encodeURIComponent(String(locale))}`,
 			body,
 		});
 	}
@@ -905,7 +956,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.WhitelistDirectEntry> {
 		return this.ctx.transport.request<models.WhitelistDirectEntry>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/whitelist/direct`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/direct`,
 			body,
 		});
 	}
@@ -916,7 +967,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.WhitelistDirectRemoval> {
 		return this.ctx.transport.request<models.WhitelistDirectRemoval>({
 			method: "DELETE",
-			path: `/v1/servers/${this.id}/whitelist/direct/${entryId}`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/direct/${encodeURIComponent(String(entryId))}`,
 		});
 	}
 
@@ -926,7 +977,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.WhitelistImportJob> {
 		return this.ctx.transport.request<models.WhitelistImportJob>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/whitelist/imports`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/imports`,
 			body,
 		});
 	}
@@ -937,7 +988,7 @@ export class Server extends Resource<Data> {
 	): Promise<models.WhitelistImportJob> {
 		return this.ctx.transport.request<models.WhitelistImportJob>({
 			method: "POST",
-			path: `/v1/servers/${this.id}/whitelist/imports/pull-minecraft`,
+			path: `/v1/servers/${encodeURIComponent(String(this.id))}/whitelist/imports/pull-minecraft`,
 			body,
 		});
 	}

@@ -24,7 +24,7 @@ export class Session extends Resource<Data> {
 	async revoke(): Promise<models.SessionRevokeResult> {
 		return this.ctx.transport.request<models.SessionRevokeResult>({
 			method: "POST",
-			path: `/v1/me/sessions/${this.id}/actions/revoke`,
+			path: `/v1/me/sessions/${encodeURIComponent(String(this.id))}/actions/revoke`,
 		});
 	}
 }

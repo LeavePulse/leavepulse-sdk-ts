@@ -20,10 +20,10 @@ export class PaymentMethod extends Resource<Data> {
 	}
 
 	/** paymentMethod.delete */
-	async paymentMethodDelete(): Promise<unknown> {
-		return this.ctx.transport.request<unknown>({
+	async paymentMethodDelete(): Promise<void> {
+		return this.ctx.transport.request<void>({
 			method: "DELETE",
-			path: `/v1/billing/payment-methods/${this.id}`,
+			path: `/v1/billing/payment-methods/${encodeURIComponent(String(this.id))}`,
 		});
 	}
 
@@ -31,7 +31,7 @@ export class PaymentMethod extends Resource<Data> {
 	async setDefault(): Promise<this> {
 		const data = await this.ctx.transport.request({
 			method: "PATCH",
-			path: `/v1/billing/payment-methods/${this.id}/default`,
+			path: `/v1/billing/payment-methods/${encodeURIComponent(String(this.id))}/default`,
 		});
 		this.ctx.hydrate("PaymentMethod", data);
 		return this;
